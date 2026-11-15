@@ -1,0 +1,19 @@
+/* A white, click-to-enter opening, using the supplied EchoText visual. */
+html[data-entry="pending"],html[data-entry="leaving"]{overflow:hidden;overscroll-behavior:none;background:#fff;scroll-behavior:auto}
+html[data-entry="pending"] body,html[data-entry="leaving"] body{overflow:hidden;overscroll-behavior:none}
+html[data-entry="pending"] body>:not(.studio-entry):not(script):not(noscript){visibility:hidden!important}
+.studio-entry{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;background:#fff;color:#000;isolation:isolate;touch-action:none}
+.studio-entry-button{position:relative;display:block;padding:24px 0;margin:0;max-width:100%;border:0;background:none;color:#000;font:800 clamp(3rem,9vw,7rem)/.9 Arial,'Microsoft YaHei',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.studio-entry-button:focus-visible{outline:1px solid #6e6e6e;outline-offset:22px;border-radius:2px}
+.studio-entry-button:disabled{cursor:default}
+.studio-entry-hint{position:absolute;bottom:max(48px,8svh);left:20px;right:20px;display:flex;align-items:center;justify-content:center;gap:15px;color:#888;font:400 10px/1.5 Arial,'Microsoft YaHei',sans-serif;letter-spacing:.08em;pointer-events:none;transition:opacity .2s}
+.studio-entry-hint>span{font-size:14px}
+.studio-entry[data-state="leaving"]{pointer-events:none}
+.studio-entry[data-state="leaving"] .studio-entry-hint{opacity:0}
+.echo-text{position:relative;display:inline-block;white-space:nowrap;line-height:.9;letter-spacing:-.04em;user-select:none;contain:layout style;font-kerning:normal;text-rendering:geometricPrecision}
+.echo-text__echo{position:absolute;inset:0;display:block;pointer-events:none;transform:translate3d(0,0,0);transform-origin:50% 50%;will-change:transform,opacity;backface-visibility:hidden}
+.echo-text__bursts{position:absolute;inset:0;pointer-events:none}
+.echo-text__echo--front{position:relative;z-index:2;opacity:1;filter:none;will-change:transform}
+@media(max-width:600px){.studio-entry-button{font-size:clamp(2.7rem,11.5vw,4rem)}.studio-entry-hint{font-size:9px;bottom:max(36px,7svh)}}
+@media(prefers-reduced-motion:reduce){.echo-text__echo:not(.echo-text__echo--front){display:none}.echo-text__echo--front{transform:none!important}.studio-entry-hint{transition:none}}
+@media print{.studio-entry{display:none!important}html[data-entry] body>:not(.studio-entry){visibility:visible!important}html[data-entry],html[data-entry] body{overflow:visible!important}}

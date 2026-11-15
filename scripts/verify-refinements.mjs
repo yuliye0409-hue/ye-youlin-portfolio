@@ -3,12 +3,12 @@ import {mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {portfolio} from '../portfolio.config.js';
-import {enterExhibition} from './verification-helpers.mjs';
+import {enterExhibition,enterStudio} from './verification-helpers.mjs';
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_PATH||'C:/Users/Admin/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const browser=await chromium.launch({channel:'chrome',headless:true}),base=process.env.PREVIEW_URL||'http://127.0.0.1:4180',checks=[],errors=[];
 const folder=new URL('../artifacts/v5/',import.meta.url);await mkdir(folder,{recursive:true});
 const capture=(page,name)=>page.screenshot({path:fileURLToPath(new URL(name+'.png',folder))});
-const ready=page=>page.waitForFunction(()=>window.portfolioReady&&window.stackReady);
+const ready=async page=>{await page.waitForFunction(()=>window.portfolioReady&&window.stackReady);await enterStudio(page);};
 const settled=page=>page.waitForFunction(()=>window.stackDebug().experience.progress>.99995);
 async function go(page,hash=''){await page.goto(base+'/?version=6'+hash,{waitUntil:'networkidle'});await ready(page);if(hash==='#work')await enterExhibition(page);}
 async function assertFit(page,id){

@@ -3,12 +3,12 @@ import {mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {aboutResults} from '../about-studio.js';
-import {enterExhibition} from './verification-helpers.mjs';
+import {enterExhibition,enterStudio} from './verification-helpers.mjs';
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_PATH||'C:/Users/Admin/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const base=process.env.PREVIEW_URL||'http://127.0.0.1:4180',folder=new URL('../artifacts/v7/',import.meta.url);
 await mkdir(folder,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true}),checks=[],errors=[];
-const ready=page=>page.waitForFunction(()=>window.portfolioReady&&window.stackReady);
+const ready=async page=>{await page.waitForFunction(()=>window.portfolioReady&&window.stackReady);await enterStudio(page);};
 const capture=(page,name)=>page.screenshot({path:fileURLToPath(new URL(name+'.png',folder))});
 const aboutReady=page=>page.waitForFunction(()=>Math.abs(document.querySelector('#about').getBoundingClientRect().top)<1&&!document.documentElement.classList.contains('exhibition-pinned'));
 const trackErrors=page=>{page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});};
@@ -32,7 +32,7 @@ try{
   const expected=aboutResults.map(m=>m.value.toFixed(m.precision));await page.waitForFunction(expected=>JSON.stringify([...document.querySelectorAll('[data-count]')].map(el=>el.textContent))===JSON.stringify(expected),expected);
   assert.match(await page.locator('.about-data-note').textContent(),/月份未标注年份.*CRV/);await capture(page,'work-results');
   const card=page.locator('.about-metric').first();await page.mouse.move(-10,-10);const beforeHover=(await card.boundingBox()).y;await card.hover();await page.waitForTimeout(550);assert.ok((await card.boundingBox()).y<beforeHover-4);checks.push('four verified resume metrics count up, retain reporting context, and their cards lift on hover');
-  await page.goto(base+'/?version=7#work/visual-upgrade',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.portfolioReady);
+  await page.goto(base+'/?version=7#work/visual-upgrade',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.portfolioReady);await enterStudio(page);
   await page.locator('.stack-project-art img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
   for(const img of await page.locator('.stack-project-art img').all()){
     const result=await img.evaluate(el=>{const b=el.getBoundingClientRect(),section=el.closest('.stack-project-page').getBoundingClientRect();return {center:b.x+b.width/2,target:section.x+section.width/2,ratio:b.width/b.height,native:el.naturalWidth/el.naturalHeight};});

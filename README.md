@@ -2,6 +2,8 @@
 
 以提供的真实作品图片搭建的静态作品集，保留 madebykota.com 参考中的玻璃胶囊导航和大字排版。白底 Vante Ribbon 首屏与 Opaque Stack 斜向卡片展览共用一个 WebGL canvas。“继续了解”为第二阶段唯一入口：点击前，“关于我”与页脚不参与布局，也不进入滚动范围；点击后才开放白底介绍、IP 视频及经简历核实的工作数据。包含 9 个系列、69 张作品，以及原有 32 页 PDF。无需安装网站运行依赖，也无需构建。
 
+新访问先显示白底「Yuli Studio」EchoText 入口，保留所提供 React Bits 组件的文字残影、鼠标跟随及点击扩散，点击后淡入原有首屏。组件适配为原生 ES 模块，不新增 React 依赖；入口等待期间，原有网站可在后方加载。支持手机触控、键盘 Enter 和减少动态效果，PDF 导出会直接跳过入口。
+
 同仓库还包含[网页设计分析工作台](design-analyzer/README.md)，可分析公开网页并生成可编辑的跨 Agent 建站提示词；其中网页实采功能需要 Node.js 与本机 Chromium。
 
 ## 本地预览
@@ -29,6 +31,7 @@ node server.mjs
 
 ## 内容和入口
 
+- `entry-screen.js`、`entry-screen.css`、`echo-text.js`：白底点击入口、文字残影及清理、背景交互锁定、键盘和减少动态效果适配。
 - `index.html`、`stack-studio.js`：第六版入口、首页起始顺序、平滑探索/返回、项目预加载、页面路由及图片放大。
 - `ribbon-components.js`：白底 Hero 与作品展览共用的页面结构。
 - `ribbon-hero.js`、`ribbon-math.js`：固定三维轨道、反向文字、逐卡片衔接、单一滚动进度及投影空间转场。

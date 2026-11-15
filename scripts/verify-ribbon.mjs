@@ -2,13 +2,13 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {mkdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {enterExhibition} from './verification-helpers.mjs';
+import {enterExhibition,enterStudio} from './verification-helpers.mjs';
 const require=createRequire(import.meta.url),deps='C:/Users/Admin/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/';
 const {chromium}=require(process.env.PLAYWRIGHT_PATH||deps+'playwright'),sharp=require(process.env.SHARP_PATH||deps+'sharp');
 const base=process.env.PREVIEW_URL||'http://127.0.0.1:4180',folder=new URL('../artifacts/v4/',import.meta.url);
 await mkdir(folder,{recursive:true});const browser=await chromium.launch({channel:'chrome',headless:true}),checks=[],errors=[];
 const capture=(page,name)=>page.screenshot({path:fileURLToPath(new URL(name+'.png',folder))});
-const ready=page=>page.waitForFunction(()=>window.portfolioReady&&window.stackReady);
+const ready=async page=>{await page.waitForFunction(()=>window.portfolioReady&&window.stackReady);await enterStudio(page);};
 async function progress(page,p){const expected=await page.evaluate(v=>{const track=document.querySelector('.ribbon-experience'),stage=document.querySelector('.ribbon-pin'),top=track.getBoundingClientRect().top+scrollY,length=track.offsetHeight-stage.clientHeight;scrollTo({top:top+length*v,behavior:'instant'});return (scrollY-top)/length;},p);await page.waitForFunction(v=>{const e=window.stackDebug().experience;return Math.abs(e.progress-e.target)<.000025&&Math.abs(e.target-v)<.00005;},expected);}
 async function difference(a,b){const aa=await sharp(a).removeAlpha().raw().toBuffer(),bb=await sharp(b).removeAlpha().raw().toBuffer();let total=0;for(let i=0;i<aa.length;i++)total+=Math.abs(aa[i]-bb[i]);return total/aa.length;}
 try{

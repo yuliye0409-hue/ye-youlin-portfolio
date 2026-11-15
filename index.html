@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-entry="pending">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,11 +14,19 @@
   <link rel="stylesheet" href="about-studio.css">
   <link rel="stylesheet" href="about-video.css">
   <link rel="stylesheet" href="contact-studio.css">
+  <link rel="stylesheet" href="entry-screen.css">
+  <script type="module" src="entry-screen.js"></script>
   <script defer src="vendor/three-r128.min.js"></script>
   <script defer src="vendor/gsap-3.12.5.min.js"></script>
   <script type="module" src="stack-studio.js"></script>
 </head>
 <body>
+  <section id="studio-entry" class="studio-entry" aria-label="Yuli Studio 网站入口">
+    <button type="button" class="studio-entry-button" data-enter-studio aria-label="进入 Yuli Studio 作品集" aria-describedby="studio-entry-hint">
+      <span class="echo-text" data-echo-text><span class="echo-text__echo echo-text__echo--front" data-echo-index="0">Yuli Studio</span></span>
+    </button>
+    <p id="studio-entry-hint" class="studio-entry-hint">点击文字，进入作品集 <span aria-hidden="true">↗</span></p>
+  </section>
   <a class="skip-link" href="#home">跳至主要内容</a>
   <div class="reading-progress" aria-hidden="true"></div>
   <header id="header"></header>
@@ -26,6 +34,6 @@
   <footer id="footer"></footer>
   <dialog id="image-dialog" aria-label="作品图片放大查看"><div class="lightbox-top"><span class="image-count" aria-live="polite"></span><div class="lightbox-controls"><button class="zoom-image">原尺寸放大 ＋</button><a class="image-original" href="#" target="_blank" rel="noopener noreferrer">单独打开 ↗</a><button class="close-image" aria-label="关闭图片，返回作品详情">×</button></div></div><button class="previous-image" aria-label="上一张作品">←</button><div class="lightbox-media"><img alt=""></div><button class="next-image" aria-label="下一张作品">→</button></dialog>
   <div class="toast" role="status" aria-live="polite"></div>
-  <noscript>请启用 JavaScript 查看作品集。也可以访问 <a href="https://yuliye0409-hue.github.io/ye-youlin-resume/">叶佑林的个人简历</a>。</noscript>
+  <noscript><style>.studio-entry{display:none!important}html[data-entry="pending"]{overflow:auto}html[data-entry="pending"] body>:not(.studio-entry){visibility:visible!important}body{padding:30px;background:#fff;color:#171919}</style>请启用 JavaScript 查看作品集。也可以访问 <a href="https://yuliye0409-hue.github.io/ye-youlin-resume/">叶佑林的个人简历</a>。</noscript>
 </body>
 </html>
