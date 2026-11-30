@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { mkdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -22,10 +22,23 @@ export async function ensurePrintArtwork({ force = false } = {}) {
   const printDir = path.join(root, 'assets', 'print');
   await mkdir(printDir, { recursive: true });
 
+  // Clean up any stale print JPEGs that were removed from artwork.manifest.json
+  const activeNames = new Set(list.map(a => `${a.id}.jpg`));
+  let removed = 0;
+  try {
+    const existing = await readdir(printDir);
+    for (const file of existing) {
+      if (file.endsWith('.jpg') && !activeNames.has(file)) {
+        await unlink(path.join(printDir, file));
+        removed++;
+      }
+    }
+  } catch {}
+
   const sharp = loadSharp();
   if (!sharp) {
     console.log('sharp unavailable; skipping print JPEG pre-generation (PDF renderer will fall back to original assets/work files).');
-    return { prepared: 0, total: list.length, skipped: list.length };
+    return { prepared: 0, total: list.length, skipped: list.length, removed };
   }
 
   let prepared = 0;
@@ -42,18 +55,24 @@ export async function ensurePrintArtwork({ force = false } = {}) {
       }
     }
     if (needsBuild) {
+      const h = Number(art.height) || 1600;
+      const isUltraLong = h > 4500;
+      const isMediumLong = h > 3500 && h <= 4500;
+      const maxWidth = isUltraLong ? 840 : isMediumLong ? 1100 : 1360;
+      const quality = isUltraLong ? 74 : isMediumLong ? 78 : 80;
       await sharp(srcPath)
+        .resize({ width: maxWidth, withoutEnlargement: true })
         .flatten({ background: '#0d1118' })
-        .jpeg({ quality: 88, mozjpeg: true })
+        .jpeg({ quality, mozjpeg: true })
         .toFile(outPath);
       prepared++;
     }
   }
-  return { prepared, total: list.length, skipped: list.length - prepared };
+  return { prepared, total: list.length, skipped: list.length - prepared, removed };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const force = process.argv.includes('--force');
   const result = await ensurePrintArtwork({ force });
-  console.log(`Prepared ${result.prepared}/${result.total} print images (${result.skipped} up to date).`);
+  console.log(`Prepared ${result.prepared}/${result.total} print images (${result.skipped} up to date, ${result.removed} stale removed).`);
 }

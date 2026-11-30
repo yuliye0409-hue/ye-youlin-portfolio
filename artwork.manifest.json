@@ -220,17 +220,6 @@
     "source": "效果图/鼠标/场景展示.png"
   },
   {
-    "id": "gaming-mouse-02",
-    "group": "gaming-mouse",
-    "title": "可充电",
-    "src": "assets/work/gaming-mouse-02.webp",
-    "thumbnail": "assets/work/gaming-mouse-02-thumb.webp",
-    "width": 1600,
-    "height": 1600,
-    "previewCropped": false,
-    "source": "效果图/鼠标/可充电.png"
-  },
-  {
     "id": "gaming-mouse-03",
     "group": "gaming-mouse",
     "title": "展示",
@@ -262,17 +251,6 @@
     "height": 1600,
     "previewCropped": false,
     "source": "效果图/鼠标/DPI.png"
-  },
-  {
-    "id": "gaming-mouse-06",
-    "group": "gaming-mouse",
-    "title": "RGB底充",
-    "src": "assets/work/gaming-mouse-06.webp",
-    "thumbnail": "assets/work/gaming-mouse-06-thumb.webp",
-    "width": 1600,
-    "height": 1600,
-    "previewCropped": false,
-    "source": "效果图/鼠标/RGB底充.png"
   },
   {
     "id": "campaign-banners-01",
@@ -363,83 +341,6 @@
     "source": "banner/Banner-8.png"
   },
   {
-    "id": "campaign-banners-09",
-    "group": "campaign-banners",
-    "title": "Banner-9",
-    "src": "assets/work/campaign-banners-09.webp",
-    "thumbnail": "assets/work/campaign-banners-09-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-9.png"
-  },
-  {
-    "id": "campaign-banners-10",
-    "group": "campaign-banners",
-    "title": "Banner-10",
-    "src": "assets/work/campaign-banners-10.webp",
-    "thumbnail": "assets/work/campaign-banners-10-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-10.png"
-  },
-  {
-    "id": "campaign-banners-11",
-    "group": "campaign-banners",
-    "title": "Banner-11",
-    "src": "assets/work/campaign-banners-11.webp",
-    "thumbnail": "assets/work/campaign-banners-11-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-11.png"
-  },
-  {
-    "id": "campaign-banners-12",
-    "group": "campaign-banners",
-    "title": "Banner-12",
-    "src": "assets/work/campaign-banners-12.webp",
-    "thumbnail": "assets/work/campaign-banners-12-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-12.png"
-  },
-  {
-    "id": "campaign-banners-13",
-    "group": "campaign-banners",
-    "title": "Banner-13",
-    "src": "assets/work/campaign-banners-13.webp",
-    "thumbnail": "assets/work/campaign-banners-13-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-13.png"
-  },
-  {
-    "id": "campaign-banners-14",
-    "group": "campaign-banners",
-    "title": "Banner-14",
-    "src": "assets/work/campaign-banners-14.webp",
-    "thumbnail": "assets/work/campaign-banners-14-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-14.png"
-  },
-  {
-    "id": "campaign-banners-15",
-    "group": "campaign-banners",
-    "title": "Banner-15",
-    "src": "assets/work/campaign-banners-15.webp",
-    "thumbnail": "assets/work/campaign-banners-15-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-15.png"
-  },
-  {
     "id": "campaign-banners-16",
     "group": "campaign-banners",
     "title": "Banner-16",
@@ -449,28 +350,6 @@
     "height": 800,
     "previewCropped": false,
     "source": "banner/Banner-16.png"
-  },
-  {
-    "id": "campaign-banners-17",
-    "group": "campaign-banners",
-    "title": "Banner-17",
-    "src": "assets/work/campaign-banners-17.webp",
-    "thumbnail": "assets/work/campaign-banners-17-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-17.png"
-  },
-  {
-    "id": "campaign-banners-18",
-    "group": "campaign-banners",
-    "title": "Banner-18",
-    "src": "assets/work/campaign-banners-18.webp",
-    "thumbnail": "assets/work/campaign-banners-18-thumb.webp",
-    "width": 1800,
-    "height": 800,
-    "previewCropped": false,
-    "source": "banner/Banner-18.png"
   },
   {
     "id": "campaign-banners-19",
@@ -506,17 +385,6 @@
     "source": "亚马逊/A+ (2).png"
   },
   {
-    "id": "amazon-aplus-03",
-    "group": "amazon-aplus",
-    "title": "A+ (3)",
-    "src": "assets/work/amazon-aplus-03.webp",
-    "thumbnail": "assets/work/amazon-aplus-03-thumb.webp",
-    "width": 1464,
-    "height": 8400,
-    "previewCropped": true,
-    "source": "亚马逊/A+ (3).png"
-  },
-  {
     "id": "amazon-aplus-04",
     "group": "amazon-aplus",
     "title": "A+ (4)",
@@ -548,17 +416,6 @@
     "height": 25240,
     "previewCropped": true,
     "source": "国内平台/详情页 (2).png"
-  },
-  {
-    "id": "product-pages-03",
-    "group": "product-pages",
-    "title": "详情页 (3)",
-    "src": "assets/work/product-pages-03.jpg",
-    "thumbnail": "assets/work/product-pages-03-thumb.webp",
-    "width": 1580,
-    "height": 19806,
-    "previewCropped": true,
-    "source": "国内平台/详情页 (3).png"
   },
   {
     "id": "product-pages-04",
@@ -671,17 +528,6 @@
     "source": "AI练习/AI生成-3.png"
   },
   {
-    "id": "ai-experiments-04",
-    "group": "ai-experiments",
-    "title": "AI生成-4",
-    "src": "assets/work/ai-experiments-04.webp",
-    "thumbnail": "assets/work/ai-experiments-04-thumb.webp",
-    "width": 1200,
-    "height": 1920,
-    "previewCropped": false,
-    "source": "AI练习/AI生成-4.png"
-  },
-  {
     "id": "ai-experiments-05",
     "group": "ai-experiments",
     "title": "AI生成-5",
@@ -691,17 +537,6 @@
     "height": 1920,
     "previewCropped": false,
     "source": "AI练习/AI生成-5.png"
-  },
-  {
-    "id": "ai-experiments-06",
-    "group": "ai-experiments",
-    "title": "AI生成-6",
-    "src": "assets/work/ai-experiments-06.webp",
-    "thumbnail": "assets/work/ai-experiments-06-thumb.webp",
-    "width": 1200,
-    "height": 1920,
-    "previewCropped": false,
-    "source": "AI练习/AI生成-6.png"
   },
   {
     "id": "ai-experiments-07",
@@ -724,17 +559,6 @@
     "height": 1920,
     "previewCropped": false,
     "source": "AI练习/AI生成-8.png"
-  },
-  {
-    "id": "ai-experiments-09",
-    "group": "ai-experiments",
-    "title": "AI生成",
-    "src": "assets/work/ai-experiments-09.webp",
-    "thumbnail": "assets/work/ai-experiments-09-thumb.webp",
-    "width": 1200,
-    "height": 1920,
-    "previewCropped": false,
-    "source": "AI练习/AI生成.png"
   },
   {
     "id": "visual-upgrade-01",

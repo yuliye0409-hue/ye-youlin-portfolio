@@ -4,11 +4,11 @@ import {access} from 'node:fs/promises';
 import {portfolio} from '../portfolio.config.js';
 import {Cards,Header,ProjectDetail,PrintDocument,PrintMobileDocument} from '../portfolio.components.js';
 
-test('all 69 supplied artworks appear once in the nine collections',()=>{
-  assert.equal(portfolio.artwork.length,69);
+test('all 53 curated artworks appear once in the nine collections',()=>{
+  assert.equal(portfolio.artwork.length,53);
   assert.equal(portfolio.projects.length,9);
   const ids=portfolio.projects.flatMap(p=>p.images.map(a=>a.id));
-  assert.equal(ids.length,69);assert.equal(new Set(ids).size,69);
+  assert.equal(ids.length,53);assert.equal(new Set(ids).size,53);
   assert.ok(portfolio.projects.every(p=>p.images.includes(p.cover)));
 });
 test('all artwork and preview files are local and exist',async()=>{
@@ -30,10 +30,10 @@ test('categories cover every collection and detail routes are unique',()=>{
 });
 test('PDF uses all full artworks, excludes cropped previews, and dynamically syncs future works',()=>{
   const html=PrintDocument(portfolio);
-  assert.equal((html.match(/class="pdf-page/g)||[]).length,38);
+  assert.equal((html.match(/class="pdf-page/g)||[]).length,32);
   assert.ok(!html.includes('-thumb.webp'));
   for(const art of portfolio.artwork)assert.ok(html.includes(`assets/print/${art.id}.jpg`));
-  assert.ok(html.includes('09 SERIES · 69 WORKS'));
+  assert.ok(html.includes('09 SERIES · 53 WORKS'));
   assert.ok(html.includes('href="#ed-chapter-magnetic-keyboard"'));
 
   // Verify future added works and collections sync automatically into stats, TOC, and pages.
@@ -49,20 +49,20 @@ test('PDF uses all full artworks, excludes cropped previews, and dynamically syn
     category:'三维渲染',description:'新增作品同步测试。',cover:newArt,images:[newArt],tone:'#090c11',tags:['新品渲染'],
   });
   const extendedHtml=PrintDocument(extended);
-  assert.equal((extendedHtml.match(/class="pdf-page/g)||[]).length,39);
-  assert.ok(extendedHtml.includes('10 SERIES · 70 WORKS'));
+  assert.equal((extendedHtml.match(/class="pdf-page/g)||[]).length,33);
+  assert.ok(extendedHtml.includes('10 SERIES · 54 WORKS'));
   assert.ok(extendedHtml.includes('assets/print/future-device-01.jpg'));
   assert.ok(extendedHtml.includes('data-fallback="assets/work/future-device-01.webp"'));
   assert.ok(extendedHtml.includes('href="#ed-chapter-future-device"'));
 
-  // Mobile 9:16 edition includes all 69 artworks and dynamically syncs future works
+  // Mobile 9:16 edition includes all 53 artworks and dynamically syncs future works
   const mobileHtml=PrintMobileDocument(portfolio);
-  assert.equal((mobileHtml.match(/class="pdf-page/g)||[]).length,53);
+  assert.equal((mobileHtml.match(/class="pdf-page/g)||[]).length,44);
   assert.ok(!mobileHtml.includes('-thumb.webp'));
   for(const art of portfolio.artwork)assert.ok(mobileHtml.includes(`assets/print/${art.id}.jpg`));
   const mobileExtended=PrintMobileDocument(extended);
-  assert.equal((mobileExtended.match(/class="pdf-page/g)||[]).length,54);
-  assert.ok(mobileExtended.includes('10 SERIES · 70 WORKS'));
+  assert.equal((mobileExtended.match(/class="pdf-page/g)||[]).length,45);
+  assert.ok(mobileExtended.includes('10 SERIES · 54 WORKS'));
   assert.ok(mobileExtended.includes('assets/print/future-device-01.jpg'));
 });
 test('PDF downloads are same-origin for desktop and mobile and configurable text is escaped',()=>{
