@@ -32,10 +32,12 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const port = Number(process.env.PDF_PORT || 4181);
 const renderPreview = process.env.PDF_PREVIEW !== '0';
 const styleArg = process.argv.find(a => a.startsWith('--style='))?.split('=')[1];
-const pdfStyle = styleArg || process.env.PDF_STYLE || 'editorial';
-const isEditorial = pdfStyle !== 'tech';
+const requestedStyle = styleArg || process.env.PDF_STYLE || 'both';
 
-// Automatically sync print artwork for any newly added or updated portfolio images.
+const targets = requestedStyle === 'both'
+  ? ['editorial', 'mobile']
+  : [requestedStyle];
+
 await ensurePrintArtwork();
 
 const server = spawn(process.execPath, ['server.mjs'], {
@@ -53,24 +55,17 @@ async function launchBrowser() {
   }
 }
 
-let browser;
-try {
-  let ready = false;
-  for (let i = 0; i < 60; i++) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}`);
-      if (r.ok) { ready = true; break; }
-    } catch {}
-    await new Promise(r => setTimeout(r, 150));
-  }
-  if (!ready) throw new Error('PDF preview server did not become ready.');
-
-  browser = await launchBrowser();
-  const page = await browser.newPage({ viewport: { width: 1123, height: 794 }, deviceScaleFactor: 1.5 });
+async function buildOne(browser, style) {
+  const isMobile = style === 'mobile';
+  const isTech = style === 'tech';
+  const viewport = isMobile
+    ? { width: 454, height: 806 }
+    : { width: 1123, height: 794 };
+  const page = await browser.newPage({ viewport, deviceScaleFactor: isMobile ? 2 : 1.5 });
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
 
-  const query = isEditorial ? '?export=pdf' : '?export=pdf&style=tech';
+  const query = isMobile ? '?export=pdf&style=mobile' : isTech ? '?export=pdf&style=tech' : '?export=pdf';
   await page.goto(`http://127.0.0.1:${port}/${query}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.portfolioReady === true);
   await page.evaluate(async () => {
@@ -91,44 +86,43 @@ try {
   const broken = await page.locator('.pdf-page img').evaluateAll(
     imgs => imgs.filter(i => !i.complete || i.naturalWidth === 0).length
   );
-  if (broken) throw new Error(`${broken} images failed to load.`);
+  if (broken) throw new Error(`${broken} images failed to load (${style}).`);
 
-  const defaultName = isEditorial ? 'yuli-studio-portfolio-2026.pdf' : 'selected-works-tech.pdf';
-  const outName = process.env.PDF_OUT || defaultName;
+  const defaultName = isMobile
+    ? 'yuli-studio-portfolio-2026-mobile.pdf'
+    : isTech
+      ? 'selected-works-tech.pdf'
+      : 'yuli-studio-portfolio-2026.pdf';
+  const outName = (targets.length === 1 && process.env.PDF_OUT) ? process.env.PDF_OUT : defaultName;
   const outPdf = path.join(root, 'output', 'pdf', outName);
   await mkdir(path.dirname(outPdf), { recursive: true });
-  await page.pdf({
-    path: outPdf,
-    format: 'A4',
-    landscape: true,
-    printBackground: true,
-    preferCSSPageSize: true,
-    displayHeaderFooter: false,
-    tagged: true,
-  });
+
+  const pdfOptions = isMobile
+    ? { path: outPdf, width: '120mm', height: '213.3mm', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: false, tagged: true }
+    : { path: outPdf, format: 'A4', landscape: true, printBackground: true, preferCSSPageSize: true, displayHeaderFooter: false, tagged: true };
+  await page.pdf(pdfOptions);
 
   const pdfStat = await stat(outPdf);
 
   if (renderPreview) {
     await mkdir(path.join(root, 'artifacts'), { recursive: true });
-    const prefix = isEditorial ? 'editorial' : 'pdf';
-    const sampleIndices = isEditorial
-      ? [...new Set([0, 1, 2, 3, 4, 8, 11, 16, 21, 25, 30, 35, count - 1])].filter(i => i >= 0 && i < count)
-      : [...new Set([0, 1, 2, 6, 9, 14, 19, 23, 28, 30, 33, count - 1])].filter(i => i >= 0 && i < count);
+    const prefix = isMobile ? 'mobile-pdf' : isTech ? 'pdf' : 'editorial';
+    const sampleIndices = isMobile
+      ? [...new Set([0, 1, 2, 3, 4, 5, 13, 27, 36, 41, count - 1])].filter(i => i >= 0 && i < count)
+      : [...new Set([0, 1, 2, 3, 4, 11, 21, count - 1])].filter(i => i >= 0 && i < count);
     for (const i of sampleIndices) {
       await page.locator('.pdf-page').nth(i).screenshot({
         path: path.join(root, 'artifacts', `${prefix}-layout-${i + 1}.png`),
       });
     }
 
-    // Build a full contact sheet of every page when sharp is available
     if (sharp) {
-      const cols = 4;
+      const cols = isMobile ? 6 : 4;
       const rows = Math.ceil(count / cols);
-      const tw = 360;
-      const th = 254;
-      const gap = 14;
-      const pad = 18;
+      const tw = isMobile ? 210 : 360;
+      const th = isMobile ? 373 : 254;
+      const gap = 12;
+      const pad = 16;
       const composites = [];
       for (let i = 0; i < count; i++) {
         const buf = await page.locator('.pdf-page').nth(i).screenshot({ type: 'jpeg', quality: 84 });
@@ -142,23 +136,45 @@ try {
           width: pad * 2 + cols * tw + (cols - 1) * gap,
           height: pad * 2 + rows * th + (rows - 1) * gap,
           channels: 3,
-          background: isEditorial ? { r: 226, g: 228, b: 233 } : { r: 22, g: 26, b: 34 },
+          background: isTech ? { r: 22, g: 26, b: 34 } : { r: 226, g: 228, b: 233 },
         },
       })
         .composite(composites)
-        .jpeg({ quality: 88 })
+        .jpeg({ quality: 86 })
         .toFile(path.join(root, 'artifacts', `${prefix}-contact-sheet.jpg`));
     }
   }
 
-  console.log(JSON.stringify({
-    style: pdfStyle,
+  const imageCount = await page.locator('.pdf-page img').count();
+  await page.close();
+  return {
+    style,
     pdf: `output/pdf/${outName}`,
     sizeMB: Number((pdfStat.size / 1048576).toFixed(2)),
     pages: count,
-    images: await page.locator('.pdf-page img').count(),
+    images: imageCount,
     brokenImages: broken,
-  }));
+  };
+}
+
+let browser;
+try {
+  let ready = false;
+  for (let i = 0; i < 60; i++) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}`);
+      if (r.ok) { ready = true; break; }
+    } catch {}
+    await new Promise(r => setTimeout(r, 150));
+  }
+  if (!ready) throw new Error('PDF preview server did not become ready.');
+
+  browser = await launchBrowser();
+  const results = [];
+  for (const style of targets) {
+    results.push(await buildOne(browser, style));
+  }
+  console.log(JSON.stringify(results.length === 1 ? results[0] : results));
 } finally {
   if (browser) await browser.close();
   server.kill();

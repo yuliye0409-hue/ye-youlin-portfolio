@@ -35,17 +35,17 @@ jobs:
         run: |
           npm install --no-audit --no-fund --no-package-lock
           npx playwright install --with-deps chromium
-      - name: Rebuild portfolio PDF automatically from latest works
+      - name: Rebuild desktop and mobile portfolio PDFs automatically from latest works
         run: PDF_PREVIEW=0 node scripts/build-portfolio-pdf.mjs
       - name: Clean build dependencies before publishing static site
         run: rm -rf node_modules
-      - name: Sync rebuilt PDF back to main if works changed
+      - name: Sync rebuilt PDFs back to main if works changed
         run: |
-          if ! git diff --quiet output/pdf/yuli-studio-portfolio-2026.pdf; then
+          if ! git diff --quiet output/pdf/yuli-studio-portfolio-2026.pdf output/pdf/yuli-studio-portfolio-2026-mobile.pdf; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add output/pdf/yuli-studio-portfolio-2026.pdf
-            git commit -m "Auto-sync portfolio PDF with latest works [skip ci]"
+            git add output/pdf/yuli-studio-portfolio-2026.pdf output/pdf/yuli-studio-portfolio-2026-mobile.pdf
+            git commit -m "Auto-sync desktop and mobile portfolio PDFs [skip ci]"
             git push
           fi
       - name: Configure GitHub Pages

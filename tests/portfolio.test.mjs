@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {access} from 'node:fs/promises';
 import {portfolio} from '../portfolio.config.js';
-import {Cards,Header,ProjectDetail,PrintDocument} from '../portfolio.components.js';
+import {Cards,Header,ProjectDetail,PrintDocument,PrintMobileDocument} from '../portfolio.components.js';
 
 test('all 69 supplied artworks appear once in the nine collections',()=>{
   assert.equal(portfolio.artwork.length,69);
@@ -54,9 +54,19 @@ test('PDF uses all full artworks, excludes cropped previews, and dynamically syn
   assert.ok(extendedHtml.includes('assets/print/future-device-01.jpg'));
   assert.ok(extendedHtml.includes('data-fallback="assets/work/future-device-01.webp"'));
   assert.ok(extendedHtml.includes('href="#ed-chapter-future-device"'));
+
+  // Mobile 9:16 edition includes all 69 artworks and dynamically syncs future works
+  const mobileHtml=PrintMobileDocument(portfolio);
+  assert.equal((mobileHtml.match(/class="pdf-page/g)||[]).length,53);
+  assert.ok(!mobileHtml.includes('-thumb.webp'));
+  for(const art of portfolio.artwork)assert.ok(mobileHtml.includes(`assets/print/${art.id}.jpg`));
+  const mobileExtended=PrintMobileDocument(extended);
+  assert.equal((mobileExtended.match(/class="pdf-page/g)||[]).length,54);
+  assert.ok(mobileExtended.includes('10 SERIES · 70 WORKS'));
+  assert.ok(mobileExtended.includes('assets/print/future-device-01.jpg'));
 });
-test('PDF downloads are same-origin and configurable text is escaped',()=>{
-  const header=Header(portfolio);assert.ok(header.includes('download='));assert.ok(header.includes(portfolio.pdf));
+test('PDF downloads are same-origin for desktop and mobile and configurable text is escaped',()=>{
+  const header=Header(portfolio);assert.ok(header.includes('download='));assert.ok(header.includes(portfolio.pdf));assert.ok(header.includes(portfolio.pdfMobile));
   const copy=structuredClone(portfolio);copy.projects[0].title='<img onerror="bad()">';
   assert.ok(!Cards(copy.projects).includes('<img onerror='));
   assert.ok(!ProjectDetail(copy,copy.projects[0]).includes('<img onerror='));

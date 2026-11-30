@@ -1,5 +1,5 @@
 import {portfolio as site} from './portfolio.config.js';
-import {Header,Footer,PrintDocument} from './portfolio.components.js';
+import {Header,Footer,PrintDocument,PrintMobileDocument} from './portfolio.components.js';
 import {PrintDocument as PrintTechDocument} from './pdf-document.js';
 import {AboutStudio,mountAboutStudio} from './about-studio.js';
 import {ContactStudio,mountContactStudio} from './contact-studio.js';
@@ -9,11 +9,23 @@ import {mountCardStack} from './card-stack.js';
 
 const params=new URLSearchParams(location.search);
 if(params.get('export')==='pdf'){
-  const tech=params.get('style')==='tech';
+  const style=params.get('style')||'editorial';
   document.documentElement.classList.add('pdf-export');
-  if(!tech)document.documentElement.classList.add('pdf-editorial');
-  document.querySelector('#main').innerHTML=tech?PrintTechDocument(site):PrintDocument(site);
-  document.title=`${site.brandName} · 精选作品集 ${site.edition}`;
+  if(style==='mobile'){
+    document.documentElement.classList.add('pdf-mobile');
+    const ps=document.createElement('style');
+    ps.textContent='@page{size:120mm 213.3mm;margin:0}';
+    document.head.appendChild(ps);
+    document.querySelector('#main').innerHTML=PrintMobileDocument(site);
+    document.title=`${site.brandName} · 移动端作品集 ${site.edition}`;
+  }else if(style==='tech'){
+    document.querySelector('#main').innerHTML=PrintTechDocument(site);
+    document.title=`${site.brandName} · 精选作品集 ${site.edition}`;
+  }else{
+    document.documentElement.classList.add('pdf-editorial');
+    document.querySelector('#main').innerHTML=PrintDocument(site);
+    document.title=`${site.brandName} · 精选作品集 ${site.edition}`;
+  }
   window.portfolioReady=true;
 }else{
   // Normalize legacy preview anchors before inserting #work into the DOM, so
@@ -27,6 +39,7 @@ if(params.get('export')==='pdf'){
   const home=main.querySelector('#home-view'),projectView=main.querySelector('#project-view'),shell=main.querySelector('[data-stack-shell]'),aboutPhase=home.querySelector('#about-phase'),continueButton=shell.querySelector('[data-enter-about]');
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),lightbox=document.querySelector('#image-dialog'),toast=document.querySelector('.toast');
   const menuButton=document.querySelector('.menu-toggle'),menu=document.querySelector('#mobile-menu');
+  const pdfButton=document.querySelector('[data-pdf-toggle]'),pdfMenu=document.querySelector('#pdf-menu');
   const aboutMotion=mountAboutStudio(home.querySelector('#about'));
   const contactMotion=mountContactStudio(home.querySelector('#contact'));
   let stack=null,stackMount=null,activeProject=null,preparedProject=null,homeY=0,imageIndex=0,imageOpener=null,toastTimer,scrollFrame=0,routeSerial=0,scrollTween=null,aboutUnlocked=false,attentionTimer,copyTimer;
@@ -42,8 +55,9 @@ if(params.get('export')==='pdf'){
     clearTimeout(attentionTimer);attentionTimer=setTimeout(()=>continueButton.classList.remove('gate-attention'),1600);
   }
   function announce(message){toast.textContent=message;toast.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('visible'),2600);}
-  function closeMenu(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');}
-  menuButton.addEventListener('click',()=>{menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));});
+  function closeMenu(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');if(pdfMenu){pdfMenu.hidden=true;pdfButton?.setAttribute('aria-expanded','false');}}
+  menuButton.addEventListener('click',()=>{if(pdfMenu){pdfMenu.hidden=true;pdfButton?.setAttribute('aria-expanded','false');}menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));});
+  pdfButton?.addEventListener('click',()=>{menu.hidden=true;menuButton.setAttribute('aria-expanded','false');pdfMenu.hidden=!pdfMenu.hidden;pdfButton.setAttribute('aria-expanded',String(!pdfMenu.hidden));});
   async function ensureStack(){
     if(stack)return stack;
     if(!stackMount)stackMount=mountCardStack(shell,site,{onPrepare:prepareProject,onOpen:async id=>{history.pushState({studioRoute:true},'',`#work/${id}`);await showProject(id,true);},reducedMotion:motion.matches}).then(value=>{stack=value;window.stackDebug=()=>stack?.inspect();return value;});
@@ -125,7 +139,8 @@ if(params.get('export')==='pdf'){
       const label=copyButton.querySelector('[data-copy-label]'),icon=copyButton.querySelector('.contact-copy-icon');
       if(label){label.textContent='已复制';icon.textContent='✓';copyButton.dataset.copyState='copied';copyTimer=setTimeout(()=>{label.textContent='复制邮箱';icon.textContent='↗';copyButton.dataset.copyState='idle';},2400);}
     }catch{announce(`请复制邮箱：${site.email}`);}}
-    if(!event.target.closest('.menu-toggle,#mobile-menu'))closeMenu();
+    if(!event.target.closest('.menu-toggle,#mobile-menu,.pdf-dropdown'))closeMenu();
+    if(event.target.closest('.pdf-menu-item'))closeMenu();
   });
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu();if(!lightbox.open&&activeProject&&!event.defaultPrevented){event.preventDefault();void navigate('#work');}}});
   async function readRoute(){const match=location.hash.match(/^#work\/([a-z0-9-]+)$/);if(match){if(activeProject?.id!==match[1])await showProject(match[1]);}else await showHome(location.hash,Boolean(activeProject)&&location.hash==='#work');}
