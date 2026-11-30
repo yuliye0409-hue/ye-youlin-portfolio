@@ -36,7 +36,7 @@ const softwareLogos = [
     name: 'Photoshop',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true">
       <rect width="40" height="40" rx="9" fill="#001E36"/>
-      <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="7.8" fill="none" stroke="#31A8FF" stroke-opacity=".35" stroke-width="1.2"/>
+      <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="7.8" fill="none" stroke="#14588a" stroke-width="1.2"/>
       <text x="20" y="26.5" text-anchor="middle" fill="#31A8FF" font-family="Poppins,Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="-0.6">Ps</text>
     </svg>`,
   },
@@ -44,7 +44,7 @@ const softwareLogos = [
     name: 'Illustrator',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true">
       <rect width="40" height="40" rx="9" fill="#330000"/>
-      <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="7.8" fill="none" stroke="#FF9A00" stroke-opacity=".35" stroke-width="1.2"/>
+      <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="7.8" fill="none" stroke="#7a3e00" stroke-width="1.2"/>
       <text x="20" y="26.5" text-anchor="middle" fill="#FF9A00" font-family="Poppins,Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="-0.6">Ai</text>
     </svg>`,
   },
@@ -65,7 +65,7 @@ const softwareLogos = [
     name: 'Blender',
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true">
       <rect width="40" height="40" rx="9" fill="#FFF7F0"/>
-      <rect x="1" y="1" width="38" height="38" rx="8" fill="none" stroke="#EA7600" stroke-opacity=".28" stroke-width="1.2"/>
+      <rect x="1" y="1" width="38" height="38" rx="8" fill="none" stroke="#f5cfb0" stroke-width="1.2"/>
       <path d="M18.6 10.6c-.7-.5-1.7-.4-2.2.3-.5.7-.4 1.7.3 2.2l3.1 2.3H10.6c-.9 0-1.6.7-1.6 1.6s.7 1.6 1.6 1.6h4.9l-6.1 4.6c-.7.5-.8 1.5-.3 2.2.5.7 1.5.8 2.2.3l4.6-3.5a8.4 8.4 0 1 0 9.6-7.6l-6.9-4Z" fill="#EA7600"/>
       <circle cx="22.8" cy="22.8" r="4.9" fill="#FFFFFF"/>
       <circle cx="22.8" cy="22.8" r="2.8" fill="#265787"/>
@@ -86,7 +86,7 @@ const softwareLogos = [
       <rect width="40" height="40" rx="9" fill="#0F172A"/>
       <circle cx="20" cy="20" r="11.2" fill="none" stroke="#38BDF8" stroke-width="2.4"/>
       <circle cx="20" cy="20" r="7.2" fill="#0284C7"/>
-      <path d="M20 8.8A11.2 11.2 0 0 1 31.2 20H20V8.8Z" fill="#7DD3FC" opacity=".75"/>
+      <path d="M20 8.8A11.2 11.2 0 0 1 31.2 20H20V8.8Z" fill="#59b9e6"/>
       <circle cx="20" cy="20" r="3.4" fill="#FFFFFF"/>
     </svg>`,
   },
@@ -95,7 +95,7 @@ const softwareLogos = [
     svg: `<svg viewBox="0 0 40 40" aria-hidden="true">
       <rect width="40" height="40" rx="9" fill="#4FA829"/>
       <path d="M20 8.5c-5.4 0-9.2 4.1-9.2 9.4 0 5 4.2 9.7 6.9 12.2h4.6c2.7-2.5 6.9-7.2 6.9-12.2 0-5.3-3.8-9.4-9.2-9.4Z" fill="#FFFFFF"/>
-      <path d="M20 8.5c-2.6 0-4.4 4.1-4.4 9.4 0 5 2 9.7 3.4 12.2h2c1.4-2.5 3.4-7.2 3.4-12.2 0-5.3-1.8-9.4-4.4-9.4Z" fill="#4FA829" opacity=".82"/>
+      <path d="M20 8.5c-2.6 0-4.4 4.1-4.4 9.4 0 5 2 9.7 3.4 12.2h2c1.4-2.5 3.4-7.2 3.4-12.2 0-5.3-1.8-9.4-4.4-9.4Z" fill="#63b541"/>
       <rect x="17.2" y="31.2" width="5.6" height="2.4" rx="1.2" fill="#FFFFFF"/>
     </svg>`,
   },
@@ -361,7 +361,7 @@ export function PrintEditorialDocument(site) {
   const projects = (site.projects || []).filter(p => (p.images || []).length > 0);
   const totalArtworks = projects.reduce((sum, p) => sum + p.images.length, 0);
   const edition = site.edition || '2026';
-  const portraitSrc = 'assets/profile/ye-youlin-portrait.jpg';
+  const portraitSrc = 'assets/profile/ye-youlin-portrait-bw.jpg';
   const experience = resumeProfile.about?.experience || [];
   const metrics = resumeProfile.impact?.metrics || [];
 
@@ -519,7 +519,6 @@ export function PrintEditorialDocument(site) {
           <div class="ed-about-left">
             <div class="ed-portrait-compact">
               <img class="ed-portrait-img" src="${e(portraitSrc)}" alt="${e(site.name)}" loading="eager" decoding="async">
-              <div class="ed-portrait-scrim"></div>
               <div class="ed-portrait-caption">
                 <span>Hello, I'm</span>
                 <strong>${e(site.name)} · Youlin</strong>
