@@ -28,12 +28,32 @@ test('categories cover every collection and detail routes are unique',()=>{
     assert.ok(ProjectDetail(portfolio,p).includes('id="project-title"'));
   }
 });
-test('PDF uses all full artworks and excludes cropped previews',()=>{
+test('PDF uses all full artworks, excludes cropped previews, and dynamically syncs future works',()=>{
   const html=PrintDocument(portfolio);
-  assert.equal((html.match(/class="pdf-page/g)||[]).length,32);
+  assert.equal((html.match(/class="pdf-page/g)||[]).length,36);
   assert.ok(!html.includes('-thumb.webp'));
   for(const art of portfolio.artwork)assert.ok(html.includes(`assets/print/${art.id}.jpg`));
-  assert.equal((html.match(/<img/g)||[]).length,81);
+  assert.ok(html.includes('09 SERIES · 69 VISUALS'));
+  assert.ok(html.includes('href="#pdf-chapter-magnetic-keyboard"'));
+
+  // Verify future added works and collections sync automatically into stats, TOC, and pages.
+  const extended=structuredClone(portfolio);
+  const newArt={
+    id:'future-device-01',group:'future-device',title:'未来新品',
+    src:'assets/work/future-device-01.webp',thumbnail:'assets/work/future-device-01-thumb.webp',
+    width:1600,height:1600,previewCropped:false,
+  };
+  extended.artwork.push(newArt);
+  extended.projects.push({
+    id:'future-device',number:'10',title:'未来新品 · 概念验证',english:'FUTURE CONCEPT.',
+    category:'三维渲染',description:'新增作品同步测试。',cover:newArt,images:[newArt],tone:'#090c11',tags:['新品渲染'],
+  });
+  const extendedHtml=PrintDocument(extended);
+  assert.equal((extendedHtml.match(/class="pdf-page/g)||[]).length,37);
+  assert.ok(extendedHtml.includes('10 SERIES · 70 VISUALS'));
+  assert.ok(extendedHtml.includes('assets/print/future-device-01.jpg'));
+  assert.ok(extendedHtml.includes('data-fallback="assets/work/future-device-01.webp"'));
+  assert.ok(extendedHtml.includes('href="#pdf-chapter-future-device"'));
 });
 test('PDF downloads are same-origin and configurable text is escaped',()=>{
   const header=Header(portfolio);assert.ok(header.includes('download='));assert.ok(header.includes(portfolio.pdf));

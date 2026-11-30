@@ -24,22 +24,4 @@ export function Footer(s){return `<a href="#home">${e(s.brandName)} <span>/ VISU
 
 export function ProjectDetail(s,p){const next=s.projects[(s.projects.indexOf(p)+1)%s.projects.length];return `<div class="dialog-nav"><span class="eyebrow">${p.number} / ${e(p.category)}</span><button class="close-dialog pill" aria-label="关闭作品详情">返回作品 <span>×</span></button></div><div class="dialog-header"><p class="eyebrow">${e(p.english)}</p><h2 id="project-title">${e(p.title)}</h2><p>${e(p.description)}</p><div class="detail-tags">${p.tags.map(t=>`<span>${e(t)}</span>`).join('')}<span>${p.images.length} 张作品</span></div></div><div class="detail-gallery ${p.images.some(a=>a.height/a.width>3)?'long-gallery':''}">${p.images.map((a,i)=>`<figure class="detail-figure"><button class="image-expand" data-image="${i}" aria-label="放大查看${e(a.title)}">${picture(a,'',false,i<2)}<span class="zoom-hint glass">放大查看 ＋</span></button><figcaption><span>${String(i+1).padStart(2,'0')} / ${e(a.title)}</span><a href="${e(a.src)}" target="_blank" rel="noopener noreferrer">原比例查看 ↗</a></figcaption></figure>`).join('')}</div><a class="next-project project-open" href="#work/${e(next.id)}"><span class="eyebrow">NEXT COLLECTION / ${next.number}</span><strong>${e(next.title)}</strong>${arrow}</a>`;}
 
-export function PrintDocument(s){
-  const printPicture=art=>picture({...art,src:`assets/print/${art.id}.jpg`},'',false,true);
-  let pageNo=0;
-  const page=(content,cls='')=>`<section class="pdf-page ${cls}"><div class="pdf-top"><span>${e(s.brandName)} / VISUAL PORTFOLIO</span><span>SELECTED WORKS · ${e(s.edition)}</span></div>${content}<div class="pdf-bottom"><span>PRODUCT. VISUAL. EMOTION.</span><span>${String(++pageNo).padStart(2,'0')}</span></div></section>`;
-  const coverArt=s.projects[2].cover;
-  let html=page(`<div class="pdf-cover-art">${printPicture(coverArt)}</div><div class="pdf-cover-copy"><span class="eyebrow">${e(s.brandName)} / ${e(s.role)}</span><h1>让产品，<br>不止被看见。</h1><p>品牌与电商视觉 / 产品渲染 / AI 探索</p></div><span class="pdf-cover-edition">PORTFOLIO<br><strong>${e(s.edition)}</strong></span>`,'pdf-dark pdf-cover');
-  html+=page(`<div class="pdf-intro"><span class="eyebrow">BEHIND THE WORK</span><h2>懂产品的细节，<br>也懂视觉的分寸。</h2><p>你好，我是${e(s.name)}。从工业设计出发，走进品牌与电商视觉，以二维设计、三维渲染与 AI 辅助，把想法转化为清晰、有质感的视觉表达。</p><div class="pdf-intro-stats"><div><strong>09</strong><span>作品系列</span></div><div><strong>69</strong><span>视觉作品</span></div><div><strong>2D / 3D / AI</strong><span>相互连接的设计实践</span></div></div></div><div class="pdf-index">${s.projects.map(p=>`<div><span>${p.number}</span><span>${e(p.title.split(' · ')[0])}</span><span>${p.images.length} 张</span></div>`).join('')}</div>`);
-  for(const p of s.projects){
-    const ratio=Math.max(...p.images.map(a=>a.height/a.width));
-    const per=ratio>3?2:ratio>1.4?3:ratio<.6?4:2;
-    const layout=ratio>3?'pdf-long':ratio>1.4?'pdf-portrait':ratio<.6?'pdf-banner':'pdf-square';
-    for(let i=0;i<p.images.length;i+=per){
-      const items=p.images.slice(i,i+per);
-      html+=page(`<div class="pdf-project-title"><div><span class="eyebrow">${p.number} / ${e(p.english)}</span><h2>${e(p.title)}</h2><p>${e(p.description)}</p></div><span class="eyebrow">${i+1} - ${Math.min(i+per,p.images.length)} / ${p.images.length}</span></div><div class="pdf-art-grid ${layout}">${items.map(a=>`<figure>${ratio>3?`<div class="pdf-long-composition"><div class="pdf-long-overview">${printPicture(a)}</div><div class="pdf-long-detail">${printPicture(a)}</div></div>`:printPicture(a)}</figure>`).join('')}</div>${ratio>3?'<p class="pdf-long-note">每组左侧为完整长页，右侧为局部细节；图片均保持原比例，网站可查看完整细节。</p>':''}`);
-    }
-  }
-  html+=page(`<div class="pdf-outro"><span class="eyebrow">THE NEXT GOOD IDEA</span><h2>好设计，<br>从一次沟通开始。</h2><a href="mailto:${e(s.email)}">${e(s.email)} ↗</a><p>${e(s.name)} / ${e(s.role)}</p><span class="pdf-outro-star" aria-hidden="true">✳</span></div>`,'pdf-dark');
-  return html;
-}
+export { PrintDocument } from './pdf-document.js';

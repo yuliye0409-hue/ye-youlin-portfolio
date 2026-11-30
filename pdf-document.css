@@ -1,0 +1,1345 @@
+/* ==========================================================================
+   3C Hardware-Style Minimalist Tech PDF Layout System
+   Scoped exclusively to .pdf-export so the interactive website is unaffected.
+   ========================================================================== */
+
+:root {
+  --pdf-bg: #090c11;
+  --pdf-surface: #111620;
+  --pdf-surface-2: #171d2a;
+  --pdf-frame-bg: #0d1118;
+  --pdf-border: rgba(255, 255, 255, 0.10);
+  --pdf-border-strong: rgba(255, 255, 255, 0.20);
+  --pdf-ink: #f3f6fb;
+  --pdf-ink-2: #a5b0c2;
+  --pdf-muted: #69758b;
+  --pdf-accent: #38bdf8;
+  --pdf-accent-soft: rgba(56, 189, 248, 0.14);
+  --pdf-font-sans: 'Bahnschrift', 'Segoe UI', 'Noto Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei UI', 'PingFang SC', Arial, sans-serif;
+  --pdf-font-mono: 'Consolas', 'JetBrains Mono', 'SF Mono', 'Liberation Mono', monospace;
+}
+
+.pdf-export {
+  background: var(--pdf-bg);
+  color: var(--pdf-ink);
+  font-family: var(--pdf-font-sans);
+  scroll-behavior: auto;
+}
+
+.pdf-export body {
+  margin: 0;
+  background: var(--pdf-bg);
+  color: var(--pdf-ink);
+  font-family: var(--pdf-font-sans);
+}
+
+.pdf-export #header,
+.pdf-export #footer,
+.pdf-export .reading-progress,
+.pdf-export .skip-link,
+.pdf-export dialog,
+.pdf-export .toast,
+.pdf-export .studio-entry {
+  display: none !important;
+}
+
+/* ---------- Core Page Frame (A4 Landscape: 297mm × 210mm) ---------- */
+.pdf-export .pdf-page {
+  position: relative;
+  width: 297mm;
+  height: 210mm;
+  padding: 15.5mm 14.5mm 13.5mm;
+  background:
+    radial-gradient(ellipse 70% 50% at 88% 8%, rgba(56, 189, 248, 0.06), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 10% 92%, rgba(148, 163, 184, 0.045), transparent 60%),
+    var(--pdf-bg);
+  color: var(--pdf-ink);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  break-after: page;
+  page-break-after: always;
+}
+
+.pdf-export .pdf-page:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+.pdf-mono {
+  font-family: var(--pdf-font-mono);
+  letter-spacing: 0.07em;
+}
+
+.pdf-cyan {
+  color: var(--pdf-accent);
+}
+
+.pdf-status-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pdf-accent);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+  flex-shrink: 0;
+}
+
+.pdf-dot-sep {
+  opacity: 0.45;
+  margin: 0 4px;
+}
+
+/* Subtle engineering dot grid used on cover & outro */
+.pdf-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 16mm 16mm;
+  mask-image: radial-gradient(ellipse 90% 85% at 50% 50%, #000 35%, transparent 100%);
+}
+
+/* ---------- Running Header & Footer Chrome ---------- */
+.pdf-chrome-top,
+.pdf-chrome-bottom {
+  position: absolute;
+  left: 14.5mm;
+  right: 14.5mm;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 7.5px;
+  line-height: 1;
+  color: var(--pdf-muted);
+}
+
+.pdf-chrome-top {
+  top: 6.5mm;
+  padding-bottom: 3.5mm;
+  border-bottom: 1px solid var(--pdf-border);
+}
+
+.pdf-chrome-top::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 16mm;
+  height: 1.5px;
+  background: var(--pdf-accent);
+}
+
+.pdf-chrome-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.1em;
+}
+
+.pdf-brand-mark {
+  color: var(--pdf-ink);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pdf-chrome-sep {
+  color: var(--pdf-accent);
+  opacity: 0.7;
+}
+
+.pdf-chrome-center {
+  color: var(--pdf-ink-2);
+  font-size: 7.5px;
+  text-transform: uppercase;
+}
+
+.pdf-chrome-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pdf-ink-2);
+}
+
+.pdf-chrome-bottom {
+  bottom: 5.5mm;
+  padding-top: 3mm;
+  border-top: 1px solid var(--pdf-border);
+}
+
+.pdf-progress-track {
+  width: 52mm;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pdf-progress-track > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.45), var(--pdf-accent));
+}
+
+.pdf-counter {
+  color: var(--pdf-muted);
+}
+
+.pdf-counter strong {
+  color: var(--pdf-ink);
+  font-weight: 700;
+}
+
+/* Main Safe Content Stage (approx 268mm × 181mm) */
+.pdf-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Page 01: Flagship 3C Cover ---------- */
+.pdf-cover-page {
+  padding-top: 16mm;
+  padding-bottom: 14mm;
+}
+
+.pdf-cover-bg {
+  position: absolute;
+  inset: -16mm -14.5mm -14mm;
+  z-index: 0;
+  overflow: hidden;
+  background: #06080c;
+}
+
+.pdf-cover-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 48%;
+  opacity: 0.86;
+  filter: contrast(1.06) saturate(1.04);
+}
+
+.pdf-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #070a0f 0%, rgba(7, 10, 15, 0.94) 36%, rgba(7, 10, 15, 0.44) 64%, rgba(7, 10, 15, 0.16) 100%),
+    linear-gradient(0deg, #070a0f 0%, rgba(7, 10, 15, 0.78) 24%, transparent 56%),
+    linear-gradient(180deg, rgba(7, 10, 15, 0.76) 0%, transparent 22%);
+}
+
+.pdf-cover-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 9mm;
+  gap: 12mm;
+}
+
+.pdf-cover-main {
+  max-width: 158mm;
+}
+
+.pdf-cover-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 8.5px;
+  color: var(--pdf-accent);
+  padding: 5px 11px;
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  background: rgba(9, 14, 22, 0.72);
+  border-radius: 2px;
+  margin-bottom: 8mm;
+}
+
+.pdf-cover-title {
+  font-size: 62px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.pdf-cover-title span {
+  color: #dbe6f6;
+}
+
+.pdf-cover-en {
+  margin-top: 5.5mm;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--pdf-ink-2);
+  font-weight: 400;
+}
+
+.pdf-cover-author {
+  margin-top: 7mm;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--pdf-ink-2);
+  padding-top: 4.5mm;
+  border-top: 1px solid var(--pdf-border-strong);
+}
+
+.pdf-cover-author strong {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.pdf-cover-strip {
+  display: flex;
+  gap: 3.5mm;
+  align-items: flex-end;
+}
+
+.pdf-cover-thumb {
+  position: relative;
+  width: 26mm;
+  height: 26mm;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 14, 21, 0.85);
+  border-radius: 2px;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.pdf-cover-thumb span {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  z-index: 2;
+  font-size: 6.5px;
+  color: #ffffff;
+  background: rgba(7, 10, 15, 0.78);
+  padding: 1.5px 4px;
+  border-radius: 1px;
+}
+
+.pdf-cover-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pdf-cover-specs {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--pdf-border-strong);
+  border-bottom: 1px solid var(--pdf-border);
+  background: rgba(11, 15, 23, 0.78);
+}
+
+.pdf-cover-specs > div {
+  padding: 4mm 4.5mm;
+  border-right: 1px solid var(--pdf-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pdf-cover-specs > div:last-child {
+  border-right: 0;
+}
+
+.pdf-cover-specs span {
+  font-size: 7px;
+  color: var(--pdf-muted);
+}
+
+.pdf-cover-specs strong {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--pdf-ink);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Page 02: Overview & Auto-Synced Contents ---------- */
+.pdf-overview-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 10mm;
+  padding-top: 2mm;
+}
+
+.pdf-overview-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.pdf-kicker-line {
+  font-size: 8.5px;
+  color: var(--pdf-ink-2);
+  margin-bottom: 4mm;
+}
+
+.pdf-overview-title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.pdf-overview-title span {
+  color: var(--pdf-ink-2);
+  font-weight: 400;
+}
+
+.pdf-overview-bio {
+  margin-top: 4.5mm;
+  font-size: 10.5px;
+  line-height: 1.85;
+  color: var(--pdf-ink-2);
+}
+
+.pdf-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3mm;
+  margin-top: 5mm;
+}
+
+.pdf-kpi-card {
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-border);
+  border-radius: 3px;
+  padding: 3.5mm 4mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+}
+
+.pdf-kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10mm;
+  height: 1.5px;
+  background: var(--pdf-accent);
+  opacity: 0.65;
+}
+
+.pdf-kpi-card > span {
+  font-size: 6.5px;
+  color: var(--pdf-muted);
+}
+
+.pdf-kpi-card > strong {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+}
+
+.pdf-kpi-card > strong em {
+  font-style: normal;
+  font-size: 15px;
+  color: var(--pdf-accent);
+  margin-left: 1px;
+}
+
+.pdf-kpi-card > strong.is-text {
+  font-size: 18px;
+  line-height: 29px;
+  letter-spacing: 0.02em;
+}
+
+.pdf-kpi-card > small {
+  font-size: 8.5px;
+  color: var(--pdf-ink-2);
+}
+
+.pdf-cap-list {
+  margin-top: 5mm;
+  border-top: 1px solid var(--pdf-border);
+}
+
+.pdf-cap-list > div {
+  display: grid;
+  grid-template-columns: 18px auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 2.8mm 0;
+  border-bottom: 1px solid var(--pdf-border);
+  font-size: 9.5px;
+}
+
+.pdf-cap-list strong {
+  font-weight: 600;
+  color: var(--pdf-ink);
+}
+
+.pdf-cap-tags {
+  text-align: right;
+  font-size: 7.5px;
+  color: var(--pdf-muted);
+}
+
+/* Right TOC Panel */
+.pdf-overview-right {
+  min-height: 0;
+  display: flex;
+}
+
+.pdf-toc-panel {
+  flex: 1;
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-border);
+  border-radius: 4px;
+  padding: 5.5mm 6.5mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-toc-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 3.5mm;
+  border-bottom: 1px solid var(--pdf-border-strong);
+  margin-bottom: 2mm;
+}
+
+.pdf-toc-head h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.pdf-toc-note {
+  font-size: 7.5px;
+  color: var(--pdf-muted);
+}
+
+.pdf-toc-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pdf-toc-row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto 44px 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 2.9mm 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: inherit;
+  text-decoration: none;
+}
+
+.pdf-toc-row:last-child {
+  border-bottom: 0;
+}
+
+.pdf-toc-panel.is-dense .pdf-toc-row {
+  padding: 1.8mm 0;
+}
+
+.pdf-toc-num {
+  font-size: 9.5px;
+  color: var(--pdf-accent);
+  font-weight: 700;
+}
+
+.pdf-toc-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pdf-toc-info strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.pdf-toc-info span {
+  font-size: 8px;
+  color: var(--pdf-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdf-toc-cat {
+  font-size: 8px;
+  color: var(--pdf-ink-2);
+  padding: 2.5px 7px;
+  border: 1px solid var(--pdf-border);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.03);
+  white-space: nowrap;
+}
+
+.pdf-toc-cnt {
+  font-size: 8px;
+  color: var(--pdf-muted);
+  text-align: right;
+}
+
+.pdf-toc-pg {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--pdf-ink);
+  text-align: right;
+}
+
+/* ---------- Shared Section Header (Gallery Pages) ---------- */
+.pdf-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10mm;
+  padding-bottom: 3.5mm;
+  margin-bottom: 4.5mm;
+  border-bottom: 1px solid var(--pdf-border);
+  flex-shrink: 0;
+}
+
+.pdf-sec-head-left {
+  display: flex;
+  align-items: center;
+  gap: 4.5mm;
+  min-width: 0;
+}
+
+.pdf-sec-num {
+  font-family: var(--pdf-font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--pdf-accent);
+  padding-right: 4.5mm;
+  border-right: 1px solid var(--pdf-border-strong);
+}
+
+.pdf-sec-eyebrow {
+  font-size: 7.5px;
+  color: var(--pdf-muted);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-bottom: 2.5px;
+}
+
+.pdf-sec-titles h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.pdf-sec-sub {
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--pdf-ink-2);
+}
+
+.pdf-sec-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pdf-head-tags {
+  display: flex;
+  gap: 5px;
+}
+
+.pdf-head-tags span {
+  font-size: 7.5px;
+  color: var(--pdf-ink-2);
+  padding: 3px 7px;
+  border: 1px solid var(--pdf-border);
+  background: var(--pdf-surface);
+  border-radius: 2px;
+}
+
+.pdf-range-pill {
+  font-size: 8px;
+  color: var(--pdf-ink);
+  padding: 3.5px 8px;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: var(--pdf-accent-soft);
+  border-radius: 2px;
+}
+
+/* ---------- Calibrated Artwork Plate Component ---------- */
+.pdf-plate {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pdf-plate-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--pdf-frame-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.2mm;
+  overflow: hidden;
+}
+
+.pdf-plate-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pdf-tick {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pdf-tick-tl {
+  top: 4px;
+  left: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.pdf-tick-br {
+  bottom: 4px;
+  right: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.pdf-plate-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2.2mm 3mm;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--pdf-surface);
+  font-size: 7px;
+  color: var(--pdf-ink-2);
+  flex-shrink: 0;
+}
+
+.pdf-meta-dim {
+  color: var(--pdf-muted);
+}
+
+/* ---------- Chapter Split Layout (Hero Spread for Square & Portrait) ---------- */
+.pdf-split-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 7mm;
+  padding-top: 1.5mm;
+}
+
+.pdf-split-stage.is-portrait-split {
+  grid-template-columns: 31% 1fr;
+}
+
+.pdf-chapter-panel {
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-border);
+  border-radius: 4px;
+  padding: 6.5mm 6mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.pdf-chapter-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--pdf-accent), rgba(56, 189, 248, 0.08));
+}
+
+.pdf-chapter-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pdf-chapter-num {
+  font-family: var(--pdf-font-mono);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 0.95;
+  color: #ffffff;
+  letter-spacing: -0.04em;
+}
+
+.pdf-badge {
+  font-size: 8.5px;
+  color: var(--pdf-accent);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: var(--pdf-accent-soft);
+  padding: 3.5px 9px;
+  border-radius: 2px;
+  letter-spacing: 0.06em;
+}
+
+.pdf-accent-bar {
+  width: 14mm;
+  height: 2px;
+  background: var(--pdf-accent);
+  margin: 6mm 0 4.5mm;
+}
+
+.pdf-en-tag {
+  font-family: var(--pdf-font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pdf-muted);
+}
+
+.pdf-chapter-title {
+  margin-top: 3mm;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.pdf-chapter-sub {
+  margin-top: 2mm;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pdf-accent);
+  line-height: 1.4;
+}
+
+.pdf-chapter-desc {
+  margin-top: 4.5mm;
+  font-size: 10.5px;
+  line-height: 1.85;
+  color: var(--pdf-ink-2);
+}
+
+.pdf-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 5mm;
+}
+
+.pdf-tags span {
+  font-size: 8px;
+  color: var(--pdf-ink-2);
+  padding: 3.5px 8px;
+  border: 1px solid var(--pdf-border);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 2px;
+}
+
+.pdf-spec-box {
+  border-top: 1px solid var(--pdf-border-strong);
+  padding-top: 4mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+}
+
+.pdf-spec-box > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pdf-spec-box span {
+  font-family: var(--pdf-font-mono);
+  font-size: 6.5px;
+  letter-spacing: 0.1em;
+  color: var(--pdf-muted);
+}
+
+.pdf-spec-box strong {
+  font-family: var(--pdf-font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--pdf-ink);
+  letter-spacing: 0.05em;
+}
+
+.pdf-split-media {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.pdf-plate-hero {
+  flex: 1;
+}
+
+.pdf-plate-hero .pdf-plate-frame {
+  padding: 3mm;
+}
+
+/* ---------- Square Product Render Grids ---------- */
+.pdf-square-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 5.5mm;
+}
+
+.pdf-square-grid.is-pair {
+  grid-template-columns: 1fr 1fr;
+}
+
+.pdf-square-grid.is-trio {
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+}
+
+.pdf-square-grid.is-trio .pdf-plate {
+  height: 98mm;
+}
+
+.pdf-square-grid.is-single {
+  grid-template-columns: 1fr;
+  max-width: 175mm;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ---------- Widescreen Banner Grids (2.25:1) ---------- */
+.pdf-banner-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 4.5mm;
+}
+
+.pdf-banner-grid.is-banner-hero-3,
+.pdf-banner-grid.is-banner-grid-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1.72fr 1fr;
+}
+
+.pdf-banner-grid .is-span-2 {
+  grid-column: 1 / -1;
+}
+
+.pdf-banner-grid.is-banner-grid-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.pdf-banner-grid.is-banner-hero-2,
+.pdf-banner-grid.is-banner-grid-2 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.pdf-banner-grid.is-banner-hero-1,
+.pdf-banner-grid.is-banner-grid-1 {
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+.pdf-banner-grid.is-banner-hero-1 .pdf-plate,
+.pdf-banner-grid.is-banner-grid-1 .pdf-plate {
+  height: 126mm;
+}
+
+.pdf-banner-grid .pdf-plate-frame {
+  padding: 1.8mm;
+}
+
+/* ---------- Portrait Posters & AI Visuals ---------- */
+.pdf-portrait-side-grid {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  gap: 5mm;
+}
+
+.pdf-portrait-side-grid.is-cols-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.pdf-portrait-side-grid.is-cols-1 {
+  grid-template-columns: 1fr;
+  max-width: 112mm;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.pdf-portrait-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 5.5mm;
+}
+
+.pdf-portrait-grid.is-portrait-top-3,
+.pdf-portrait-grid.is-portrait-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pdf-portrait-grid.is-portrait-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 185mm;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ---------- Long-Scroll E-Commerce Showcase (A+ / Detail Pages / Storefront) ---------- */
+.pdf-long-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 46mm 1fr;
+  gap: 5.5mm;
+}
+
+.pdf-long-stage.is-two-slice {
+  grid-template-columns: 74mm 1fr;
+}
+
+.pdf-long-rail {
+  min-height: 0;
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-border);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pdf-rail-head,
+.pdf-rail-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2.2mm 3mm;
+  font-size: 7px;
+  color: var(--pdf-muted);
+  background: var(--pdf-surface-2);
+  flex-shrink: 0;
+}
+
+.pdf-rail-head {
+  border-bottom: 1px solid var(--pdf-border);
+}
+
+.pdf-rail-foot {
+  border-top: 1px solid var(--pdf-border);
+}
+
+.pdf-rail-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  background: #0c1017;
+  padding: 2.5mm 2.5mm 2.5mm 1.5mm;
+  gap: 1.5mm;
+}
+
+.pdf-rail-ruler {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 2px 4px 2px 0;
+  border-right: 1px dashed rgba(255, 255, 255, 0.14);
+  font-family: var(--pdf-font-mono);
+  font-size: 6px;
+  color: var(--pdf-muted);
+}
+
+.pdf-rail-img-wrap {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pdf-rail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pdf-long-slices {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4.5mm;
+}
+
+.pdf-long-stage.is-two-slice .pdf-long-slices {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.pdf-slice-card {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--pdf-surface);
+  border: 1px solid var(--pdf-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pdf-slice-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2.2mm 3mm;
+  background: var(--pdf-surface-2);
+  border-bottom: 1px solid var(--pdf-border);
+  font-size: 7.5px;
+  flex-shrink: 0;
+}
+
+.pdf-slice-label {
+  color: var(--pdf-ink-2);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdf-slice-dots {
+  margin-left: auto;
+  display: flex;
+  gap: 3px;
+}
+
+.pdf-slice-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.pdf-slice-viewport {
+  flex: 1;
+  min-height: 0;
+  background: #f5f6f8;
+  overflow: hidden;
+}
+
+.pdf-slice-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Final Page: Precision Outro ---------- */
+.pdf-outro-layout {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 14mm;
+  align-items: center;
+}
+
+.pdf-outro-title {
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.pdf-outro-title span {
+  color: var(--pdf-ink-2);
+  font-weight: 400;
+}
+
+.pdf-outro-sub {
+  margin-top: 5.5mm;
+  font-size: 11.5px;
+  line-height: 1.85;
+  color: var(--pdf-ink-2);
+  max-width: 125mm;
+}
+
+.pdf-outro-contacts {
+  margin-top: 9mm;
+  border-top: 1px solid var(--pdf-border-strong);
+  max-width: 132mm;
+}
+
+.pdf-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4mm 0;
+  border-bottom: 1px solid var(--pdf-border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.pdf-contact-row span {
+  font-size: 8px;
+  color: var(--pdf-muted);
+}
+
+.pdf-contact-row strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.pdf-outro-card {
+  background: linear-gradient(155deg, #141a26 0%, #0d1119 100%);
+  border: 1px solid var(--pdf-border-strong);
+  border-radius: 5px;
+  padding: 9mm 8mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.pdf-outro-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--pdf-accent), rgba(56, 189, 248, 0.1));
+}
+
+.pdf-outro-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8px;
+  margin-bottom: 9mm;
+}
+
+.pdf-outro-brand {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.pdf-outro-person {
+  margin-top: 3mm;
+  font-size: 12px;
+  color: var(--pdf-ink-2);
+}
+
+.pdf-outro-role {
+  margin-top: 1.5mm;
+  font-size: 10px;
+  color: var(--pdf-muted);
+}
+
+.pdf-outro-metrics {
+  margin-top: 9mm;
+  padding: 4.5mm 0;
+  border-top: 1px solid var(--pdf-border);
+  border-bottom: 1px solid var(--pdf-border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pdf-outro-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pdf-outro-metrics span {
+  font-size: 7px;
+  color: var(--pdf-muted);
+}
+
+.pdf-outro-metrics strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pdf-outro-foot {
+  margin-top: 6mm;
+  font-size: 7.5px;
+  color: var(--pdf-muted);
+}
+
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .pdf-export {
+    width: 297mm;
+    background: var(--pdf-bg) !important;
+  }
+  .pdf-export .pdf-page {
+    margin: 0;
+  }
+}
