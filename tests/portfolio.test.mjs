@@ -30,11 +30,11 @@ test('categories cover every collection and detail routes are unique',()=>{
 });
 test('PDF uses all full artworks, excludes cropped previews, and dynamically syncs future works',()=>{
   const html=PrintDocument(portfolio);
-  assert.equal((html.match(/class="pdf-page/g)||[]).length,36);
+  assert.equal((html.match(/class="pdf-page/g)||[]).length,38);
   assert.ok(!html.includes('-thumb.webp'));
   for(const art of portfolio.artwork)assert.ok(html.includes(`assets/print/${art.id}.jpg`));
-  assert.ok(html.includes('09 SERIES · 69 VISUALS'));
-  assert.ok(html.includes('href="#pdf-chapter-magnetic-keyboard"'));
+  assert.ok(html.includes('09 SERIES · 69 WORKS'));
+  assert.ok(html.includes('href="#ed-chapter-magnetic-keyboard"'));
 
   // Verify future added works and collections sync automatically into stats, TOC, and pages.
   const extended=structuredClone(portfolio);
@@ -49,11 +49,11 @@ test('PDF uses all full artworks, excludes cropped previews, and dynamically syn
     category:'三维渲染',description:'新增作品同步测试。',cover:newArt,images:[newArt],tone:'#090c11',tags:['新品渲染'],
   });
   const extendedHtml=PrintDocument(extended);
-  assert.equal((extendedHtml.match(/class="pdf-page/g)||[]).length,37);
-  assert.ok(extendedHtml.includes('10 SERIES · 70 VISUALS'));
+  assert.equal((extendedHtml.match(/class="pdf-page/g)||[]).length,39);
+  assert.ok(extendedHtml.includes('10 SERIES · 70 WORKS'));
   assert.ok(extendedHtml.includes('assets/print/future-device-01.jpg'));
   assert.ok(extendedHtml.includes('data-fallback="assets/work/future-device-01.webp"'));
-  assert.ok(extendedHtml.includes('href="#pdf-chapter-future-device"'));
+  assert.ok(extendedHtml.includes('href="#ed-chapter-future-device"'));
 });
 test('PDF downloads are same-origin and configurable text is escaped',()=>{
   const header=Header(portfolio);assert.ok(header.includes('download='));assert.ok(header.includes(portfolio.pdf));

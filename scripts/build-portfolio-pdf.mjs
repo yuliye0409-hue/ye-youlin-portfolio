@@ -31,6 +31,9 @@ const { chromium } = playwright;
 const root = fileURLToPath(new URL('../', import.meta.url));
 const port = Number(process.env.PDF_PORT || 4181);
 const renderPreview = process.env.PDF_PREVIEW !== '0';
+const styleArg = process.argv.find(a => a.startsWith('--style='))?.split('=')[1];
+const pdfStyle = styleArg || process.env.PDF_STYLE || 'editorial';
+const isEditorial = pdfStyle !== 'tech';
 
 // Automatically sync print artwork for any newly added or updated portfolio images.
 await ensurePrintArtwork();
@@ -67,7 +70,8 @@ try {
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
 
-  await page.goto(`http://127.0.0.1:${port}/?export=pdf`, { waitUntil: 'networkidle' });
+  const query = isEditorial ? '?export=pdf' : '?export=pdf&style=tech';
+  await page.goto(`http://127.0.0.1:${port}/${query}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.portfolioReady === true);
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -89,7 +93,9 @@ try {
   );
   if (broken) throw new Error(`${broken} images failed to load.`);
 
-  const outPdf = path.join(root, 'output', 'pdf', 'selected-works.pdf');
+  const defaultName = isEditorial ? 'selected-works.pdf' : 'selected-works-tech.pdf';
+  const outName = process.env.PDF_OUT || defaultName;
+  const outPdf = path.join(root, 'output', 'pdf', outName);
   await mkdir(path.dirname(outPdf), { recursive: true });
   await page.pdf({
     path: outPdf,
@@ -105,10 +111,13 @@ try {
 
   if (renderPreview) {
     await mkdir(path.join(root, 'artifacts'), { recursive: true });
-    const sampleIndices = [...new Set([0, 1, 2, 6, 9, 14, 19, 23, 28, 30, 33, count - 1])].filter(i => i >= 0 && i < count);
+    const prefix = isEditorial ? 'editorial' : 'pdf';
+    const sampleIndices = isEditorial
+      ? [...new Set([0, 1, 2, 3, 4, 8, 11, 16, 21, 25, 30, 35, count - 1])].filter(i => i >= 0 && i < count)
+      : [...new Set([0, 1, 2, 6, 9, 14, 19, 23, 28, 30, 33, count - 1])].filter(i => i >= 0 && i < count);
     for (const i of sampleIndices) {
       await page.locator('.pdf-page').nth(i).screenshot({
-        path: path.join(root, 'artifacts', `pdf-layout-${i + 1}.png`),
+        path: path.join(root, 'artifacts', `${prefix}-layout-${i + 1}.png`),
       });
     }
 
@@ -133,17 +142,18 @@ try {
           width: pad * 2 + cols * tw + (cols - 1) * gap,
           height: pad * 2 + rows * th + (rows - 1) * gap,
           channels: 3,
-          background: { r: 22, g: 26, b: 34 },
+          background: isEditorial ? { r: 226, g: 228, b: 233 } : { r: 22, g: 26, b: 34 },
         },
       })
         .composite(composites)
         .jpeg({ quality: 88 })
-        .toFile(path.join(root, 'artifacts', 'pdf-contact-sheet.jpg'));
+        .toFile(path.join(root, 'artifacts', `${prefix}-contact-sheet.jpg`));
     }
   }
 
   console.log(JSON.stringify({
-    pdf: 'output/pdf/selected-works.pdf',
+    style: pdfStyle,
+    pdf: `output/pdf/${outName}`,
     sizeMB: Number((pdfStat.size / 1048576).toFixed(2)),
     pages: count,
     images: await page.locator('.pdf-page img').count(),

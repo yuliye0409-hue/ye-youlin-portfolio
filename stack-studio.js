@@ -1,14 +1,18 @@
 import {portfolio as site} from './portfolio.config.js';
 import {Header,Footer,PrintDocument} from './portfolio.components.js';
+import {PrintDocument as PrintTechDocument} from './pdf-document.js';
 import {AboutStudio,mountAboutStudio} from './about-studio.js';
 import {ContactStudio,mountContactStudio} from './contact-studio.js';
 import {StackProjectPage} from './stack-components.js';
 import {RibbonExperience} from './ribbon-components.js';
 import {mountCardStack} from './card-stack.js';
 
-if(new URLSearchParams(location.search).get('export')==='pdf'){
+const params=new URLSearchParams(location.search);
+if(params.get('export')==='pdf'){
+  const tech=params.get('style')==='tech';
   document.documentElement.classList.add('pdf-export');
-  document.querySelector('#main').innerHTML=PrintDocument(site);
+  if(!tech)document.documentElement.classList.add('pdf-editorial');
+  document.querySelector('#main').innerHTML=tech?PrintTechDocument(site):PrintDocument(site);
   document.title=`${site.brandName} · 精选作品集 ${site.edition}`;
   window.portfolioReady=true;
 }else{
