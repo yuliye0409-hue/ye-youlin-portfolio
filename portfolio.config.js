@@ -11,7 +11,7 @@ export const portfolio = {
   brandName: 'Yuli Studio',
   name: profile.name, englishName: profile.englishName, role: profile.role,
   email: profile.email, phone: profile.phone, about: profile.about,
-  pdf: 'output/pdf/selected-works.pdf', edition: '2026', artwork,
+  pdf: 'output/pdf/yuli-studio-portfolio-2026.pdf', edition: '2026', artwork,
   filters: ['全部作品', '三维渲染', '电商视觉', '平面海报', 'AI 探索'],
   projects: [
     collection('magnetic-keyboard', '01', '磁轴键盘 · 性能的视觉语言', 'Precision, made visible.', '三维渲染', '让速度、结构与手感，在画面中有迹可循。', '1 (1)', '#071120', ['产品渲染', '材质与灯光', '卖点表达']),

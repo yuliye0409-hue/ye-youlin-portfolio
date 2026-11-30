@@ -34,7 +34,7 @@ try{
   assert.ok(ratios.every(r=>Math.abs(r.natural-r.display)<.002));await page.keyboard.press('Escape');checks.push('long pages retain natural ratios and direct links restore');
   await page.goto(base);await page.waitForFunction(()=>window.portfolioReady);await page.locator('#about').scrollIntoViewIfNeeded();await page.waitForTimeout(900);await page.screenshot({path:path.join(root,'artifacts','desktop-about.png')});
   await page.locator('#contact').scrollIntoViewIfNeeded();await page.waitForTimeout(900);await page.screenshot({path:path.join(root,'artifacts','desktop-contact.png')});
-  const response=await page.request.get(base+'/output/pdf/selected-works.pdf');assert.equal(response.status(),200);assert.ok(response.headers()['content-type'].includes('pdf'));assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');
+  const response=await page.request.get(base+'/output/pdf/yuli-studio-portfolio-2026.pdf');assert.equal(response.status(),200);assert.ok(response.headers()['content-type'].includes('pdf'));assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');
   const download=page.waitForEvent('download');await page.locator('.takeaway a[download]').click();const file=await download;assert.ok(file.suggestedFilename().endsWith('.pdf'));checks.push('PDF is valid and download action works');
   for(const width of [390,768,1440,1920]){
     await page.setViewportSize({width,height:width<500?844:1000});await page.goto(base,{waitUntil:'networkidle'});

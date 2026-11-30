@@ -93,7 +93,7 @@ try {
   );
   if (broken) throw new Error(`${broken} images failed to load.`);
 
-  const defaultName = isEditorial ? 'selected-works.pdf' : 'selected-works-tech.pdf';
+  const defaultName = isEditorial ? 'yuli-studio-portfolio-2026.pdf' : 'selected-works-tech.pdf';
   const outName = process.env.PDF_OUT || defaultName;
   const outPdf = path.join(root, 'output', 'pdf', outName);
   await mkdir(path.dirname(outPdf), { recursive: true });
