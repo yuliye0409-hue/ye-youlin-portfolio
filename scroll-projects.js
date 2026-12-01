@@ -4,7 +4,7 @@ export const nativeImage=(art,cls='',eager=false)=>`<img class="${cls}" src="${e
 export function featuredImages(project){
   const images=project.images;
   if(images.some(a=>a.height/a.width>3))return [project.cover];
-  const chosen=project.id==='campaign-banners'?[project.cover,...['Banner-16','Banner-6','Banner-8','Banner-1'].map(title=>images.find(a=>a.title===title))]:[project.cover,images[Math.floor(images.length/3)],images[Math.floor(images.length*2/3)],images.at(-1)];
+  const chosen=project.id==='campaign-banners'?[project.cover,...['Banner-10','Banner-14','Banner-17','Banner-1'].map(title=>images.find(a=>a.title===title))]:[project.cover,images[Math.floor(images.length/3)],images[Math.floor(images.length*2/3)],images.at(-1)];
   const result=[...new Map(chosen.filter(Boolean).map(a=>[a.id,a])).values()];
   for(const art of images){if(result.length>=Math.min(images.length,4))break;if(!result.includes(art))result.push(art);}
   return result;

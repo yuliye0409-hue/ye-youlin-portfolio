@@ -23,25 +23,7 @@ const groups = [
   ['gaming-mouse','效果图/鼠标'], ['campaign-banners','banner'], ['amazon-aplus','亚马逊'],
   ['product-pages','国内平台'], ['campaign-posters','海报'], ['ai-experiments','AI练习'], ['visual-upgrade','视觉优化'],
 ];
-const excludedSources = new Set([
-  '效果图/鼠标/可充电.png',
-  '效果图/鼠标/RGB底充.png',
-  'banner/Banner-9.png',
-  'banner/Banner-10.png',
-  'banner/Banner-11.png',
-  'banner/Banner-12.png',
-  'banner/Banner-13.png',
-  'banner/Banner-14.png',
-  'banner/Banner-15.png',
-  'banner/Banner-17.png',
-  'banner/Banner-18.png',
-  '亚马逊/A+ (3).png',
-  '国内平台/详情页 (3).png',
-  'AI练习/AI生成-4.png',
-  'AI练习/AI生成-6.png',
-  'AI练习/AI生成.png',
-]);
-const files = (await walk(source)).filter(file => !excludedSources.has(path.relative(source, file).replaceAll('\\', '/')));
+const files = await walk(source);
 const manifest = [];
 let originalBytes=0, optimizedBytes=0;
 for (const [group,prefix] of groups) {

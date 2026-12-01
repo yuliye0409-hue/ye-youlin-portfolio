@@ -19,10 +19,12 @@ export function ContactStudio(s){
       </div>
       <div class="contact-studio-takeaway" data-contact-reveal>
         <div class="contact-action-top"><span>02 / TAKE A CLOSER LOOK</span><span>${String(s.projects.length).padStart(2,'0')} COLLECTIONS / ${s.artwork.length} VISUALS</span></div>
-        <h3>把作品集，带走。</h3><p>喜欢这些作品？按阅读设备留一份慢慢看。</p>
+        <h3>把作品集，带走。</h3><p>喜欢这些作品？按阅读设备与格式留一份慢慢看。</p>
         <div class="contact-download-group">
-          <a class="contact-download" href="${e(s.pdf)}" download="Yuli_Studio_Portfolio_2026_Desktop.pdf"><span>网页端作品集 PDF</span>${download}</a>
-          <a class="contact-download contact-download-mobile" href="${e(s.pdfMobile || s.pdf)}" download="Yuli_Studio_Portfolio_2026_Mobile.pdf"><span>移动端作品集 PDF</span>${download}</a>
+          <a class="contact-download" href="${e(s.pdf)}" download="Yuli_Studio_Portfolio_2026_Desktop.pdf"><span>网页端 PDF</span>${download}</a>
+          <a class="contact-download" href="${e(s.jpg || s.pdf)}" download="Yuli_Studio_Portfolio_2026_Desktop.jpg"><span>网页端 JPG</span>${download}</a>
+          <a class="contact-download contact-download-mobile" href="${e(s.pdfMobile || s.pdf)}" download="Yuli_Studio_Portfolio_2026_Mobile.pdf"><span>移动端 PDF</span>${download}</a>
+          <a class="contact-download contact-download-mobile" href="${e(s.jpgMobile || s.jpg || s.pdfMobile || s.pdf)}" download="Yuli_Studio_Portfolio_2026_Mobile.jpg"><span>移动端 JPG</span>${download}</a>
         </div>
       </div>
     </div>

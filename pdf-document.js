@@ -180,7 +180,7 @@ function chunkPortraits(items) {
 function pickCoverHero(site) {
   const all = site.artwork || [];
   // Prefer a sleek dark hardware widescreen render for the flagship 3C cover
-  const preferred = all.find(a => a.id === 'campaign-banners-16')
+  const preferred = all.find(a => a.id === 'campaign-banners-14')
     || all.find(a => a.id === 'campaign-banners-19')
     || all.find(a => getAspect(a) < 0.65)
     || site.projects?.[0]?.cover

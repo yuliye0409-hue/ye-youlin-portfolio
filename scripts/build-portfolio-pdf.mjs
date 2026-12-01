@@ -104,6 +104,52 @@ async function buildOne(browser, style) {
 
   const pdfStat = await stat(outPdf);
 
+  // Capture each page once so we can stitch the downloadable HD JPG AND optional preview contact sheet
+  const needJpg = !isTech && Boolean(sharp);
+  const pageBuffers = [];
+  if (needJpg || (renderPreview && sharp)) {
+    for (let i = 0; i < count; i++) {
+      const buf = await page.locator('.pdf-page').nth(i).screenshot({ type: 'jpeg', quality: 90 });
+      pageBuffers.push(buf);
+    }
+  }
+
+  let outJpgRel = null;
+  let jpgSizeMB = null;
+  if (needJpg) {
+    const outJpgName = outName.replace(/\.pdf$/i, '.jpg');
+    const outJpg = path.join(root, 'output', 'pdf', outJpgName);
+    const gap = isMobile ? 12 : 16;
+    const pad = isMobile ? 16 : 24;
+    const aspect = viewport.height / viewport.width;
+    const targetW = isMobile ? 640 : 1400;
+    // Dynamically cap width so total vertical stitched height never exceeds JPEG's 65535px limit
+    const maxSafeW = Math.floor((62000 - pad * 2 - (count - 1) * gap) / (count * aspect));
+    const pw = Math.min(targetW, maxSafeW);
+    const ph = Math.round(pw * aspect);
+    const totalH = pad * 2 + count * ph + (count - 1) * gap;
+    const composites = [];
+    for (let i = 0; i < count; i++) {
+      const resized = await sharp(pageBuffers[i]).resize(pw, ph, { fit: 'fill' }).toBuffer();
+      composites.push({ input: resized, left: pad, top: pad + i * (ph + gap) });
+    }
+    await sharp({
+      create: {
+        width: pw + pad * 2,
+        height: totalH,
+        channels: 3,
+        background: { r: 226, g: 228, b: 233 },
+      },
+      limitInputPixels: false,
+    })
+      .composite(composites)
+      .jpeg({ quality: isMobile ? 80 : 82, mozjpeg: true })
+      .toFile(outJpg);
+    const jpgStat = await stat(outJpg);
+    outJpgRel = `output/pdf/${outJpgName}`;
+    jpgSizeMB = Number((jpgStat.size / 1048576).toFixed(2));
+  }
+
   if (renderPreview) {
     await mkdir(path.join(root, 'artifacts'), { recursive: true });
     const prefix = isMobile ? 'mobile-pdf' : isTech ? 'pdf' : 'editorial';
@@ -125,7 +171,7 @@ async function buildOne(browser, style) {
       const pad = 16;
       const composites = [];
       for (let i = 0; i < count; i++) {
-        const buf = await page.locator('.pdf-page').nth(i).screenshot({ type: 'jpeg', quality: 84 });
+        const buf = pageBuffers[i] || await page.locator('.pdf-page').nth(i).screenshot({ type: 'jpeg', quality: 84 });
         const thumb = await sharp(buf).resize(tw, th, { fit: 'fill' }).toBuffer();
         const col = i % cols;
         const row = Math.floor(i / cols);
@@ -151,6 +197,8 @@ async function buildOne(browser, style) {
     style,
     pdf: `output/pdf/${outName}`,
     sizeMB: Number((pdfStat.size / 1048576).toFixed(2)),
+    jpg: outJpgRel,
+    jpgSizeMB,
     pages: count,
     images: imageCount,
     brokenImages: broken,
