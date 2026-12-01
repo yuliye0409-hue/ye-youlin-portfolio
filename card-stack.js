@@ -352,8 +352,9 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
   listen(canvas,'pointermove',event=>{
     coordinates(event);if(!pointer.down)return;
     const distance=Math.hypot(event.clientX-pointer.startX,event.clientY-pointer.startY);
-    if(distance>3&&!pointer.dragging){pointer.dragging=true;clearHover();root.classList.add('stack-dragging');gsap.to(world.scale,{x:.825,y:.825,z:.825,duration:.75,ease:'expo.out'});}
-    if(pointer.dragging){const change=event.clientX-pointer.lastX-(event.clientY-pointer.lastY);drag+=change;pointer.velocity=clamp(-38,38,change);}
+    const dragThreshold=event.pointerType==='touch'?10:3;
+    if(distance>dragThreshold&&!pointer.dragging){pointer.dragging=true;clearHover();root.classList.add('stack-dragging');gsap.to(world.scale,{x:.825,y:.825,z:.825,duration:.75,ease:'expo.out'});}
+    if(pointer.dragging){const scale=event.pointerType==='touch'?1.45:1;const change=(event.clientX-pointer.lastX-(event.clientY-pointer.lastY))*scale;drag+=change;pointer.velocity=clamp(-44,44,change);}
     pointer.lastX=event.clientX;pointer.lastY=event.clientY;
   });
   listen(canvas,'pointerdown',event=>{if(!ready||opened||event.button!==0||ribbon&&!ribbon.canInteract())return;coordinates(event);pick();pointer.down=true;pointer.dragging=false;pointer.startX=pointer.lastX=event.clientX;pointer.startY=pointer.lastY=event.clientY;pointer.velocity=0;canvas.setPointerCapture(event.pointerId);});

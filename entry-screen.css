@@ -226,15 +226,16 @@ html[data-entry="leaving"] #main,html[data-entry="leaving"] #header{visibility:v
 .echo-text__echo--front{position:relative;z-index:2;opacity:1;filter:none;will-change:transform}
 
 @media(max-width:720px){
+  .entry-corners{inset:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom)) 16px}
   .entry-topbar,.entry-bottombar{left:28px;right:28px;font-size:8.5px;letter-spacing:.08em}
-  .entry-topbar{top:28px}
-  .entry-bottombar{bottom:26px;justify-content:center}
+  .entry-topbar{top:calc(24px + env(safe-area-inset-top,0px))}
+  .entry-bottombar{bottom:calc(24px + env(safe-area-inset-bottom,0px));justify-content:center}
   .entry-brand-sub{display:none}
   .entry-status>em{white-space:nowrap}
   .entry-bottombar>span{display:none}
   .entry-kicker{font-size:8.5px;letter-spacing:.09em}
   .studio-entry-button{font-size:clamp(2.6rem,11.5vw,4rem)}
-  .entry-enter-pill{padding:12px 18px;font-size:11px;gap:8px}
+  .entry-enter-pill{padding:13px 20px;font-size:11.5px;gap:8px;min-height:44px}
   .entry-pill-en,.entry-pill-sep{display:none}
   .entry-loader-ring{width:116px;height:116px}
   .entry-loader-num{font-size:26px}
