@@ -36,34 +36,226 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
   resize();
   const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;renderNeeded=true;if(!inView)clearHover();},{rootMargin:'120px'});observer.observe(root);
   const resizer=new ResizeObserver(resize);resizer.observe(root);
-  function material(sharp,blur){return new THREE.ShaderMaterial({
-    uniforms:{uImageTexture:{value:sharp},uBlurTexture:{value:blur},uNextImageTexture:{value:sharp},uNextBlurTexture:{value:blur},uNextImageAspect:{value:sharp.image.width/sharp.image.height},uImageMix:{value:0},uDetailTexture:{value:sharp},uDetailAspect:{value:sharp.image.width/sharp.image.height},uFocus:{value:0},uOpacity:{value:1},uMeshAspect:{value:.75},uImageAspect:{value:sharp.image.width/sharp.image.height},uRibbon:{value:0}},
+  function material(plate,raw){return new THREE.ShaderMaterial({
+    uniforms:{
+      uImageTexture:{value:plate},uRawTexture:{value:raw},
+      uNextImageTexture:{value:plate},uNextRawTexture:{value:raw},
+      uNextImageAspect:{value:raw.image.width/raw.image.height},
+      uImageMix:{value:0},
+      uDetailTexture:{value:raw},uDetailAspect:{value:raw.image.width/raw.image.height},
+      uFocus:{value:0},uOpacity:{value:1},uMeshAspect:{value:.75},
+      uImageAspect:{value:raw.image.width/raw.image.height},
+      uRibbon:{value:0},uHover:{value:0},uDepth:{value:0}
+    },
     vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:`precision highp float; varying vec2 vUv;
-      uniform sampler2D uImageTexture,uBlurTexture,uNextImageTexture,uNextBlurTexture,uDetailTexture;
-      uniform float uNextImageAspect,uImageMix,uDetailAspect,uFocus,uOpacity,uMeshAspect,uImageAspect,uRibbon;
+      uniform sampler2D uImageTexture,uRawTexture,uNextImageTexture,uNextRawTexture,uDetailTexture;
+      uniform float uNextImageAspect,uImageMix,uDetailAspect,uFocus,uOpacity,uMeshAspect,uImageAspect,uRibbon,uHover,uDepth;
       vec2 fitUV(vec2 uv,float aspect){vec2 ratio=vec2(min(uMeshAspect/aspect,1.),min(aspect/uMeshAspect,1.));return uv*ratio+(1.-ratio)*.5;}
+      float sdRoundRect(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
       void main(){
         vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;
-        float edge=min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y)),centre=smoothstep(0.,mix(.15,.025,uRibbon),edge);
-        vec2 a=fitUV(uv,uImageAspect);vec4 sharp=texture2D(uImageTexture,a),blur=texture2D(uBlurTexture,a);blur.a*=.75;
-        vec4 colour=mix(blur,sharp,centre);
-        if(uImageMix>0.){vec2 b=fitUV(uv,uNextImageAspect);vec4 nextBlur=texture2D(uNextBlurTexture,b);nextBlur.a*=.75;vec4 next=mix(nextBlur,texture2D(uNextImageTexture,b),centre);float blend=uImageMix*uImageMix*(3.-2.*uImageMix);colour=mix(colour,next,blend);}
-        colour.a*=smoothstep(0.,mix(.015,.003,uRibbon),edge);
+        // True anti-aliased rounded corners (crisp acrylic plate in stack, sharp full-bleed on click)
+        vec2 p=(vUv-.5)*vec2(uMeshAspect,1.);
+        vec2 halfBox=vec2(uMeshAspect*.5,.5);
+        float radius=mix(mix(.042,.016,uRibbon),0.,uFocus);
+        float d=sdRoundRect(p,halfBox,radius);
+        float aa=max(fwidth(d),.0022);
+        float mask=1.-smoothstep(-aa,aa,d);
+        if(mask<.002)discard;
+
+        // Stack exhibition uses the smartly framed 3C acrylic plate; ribbon rail uses full-bleed hardware strip
+        vec4 plateA=texture2D(uImageTexture,uv);
+        vec4 rawA=texture2D(uRawTexture,fitUV(uv,uImageAspect));
+        vec4 colour=mix(plateA,rawA,uRibbon);
+        if(uImageMix>0.){
+          float blend=uImageMix*uImageMix*(3.-2.*uImageMix);
+          vec4 plateB=texture2D(uNextImageTexture,uv);
+          vec4 rawB=texture2D(uNextRawTexture,fitUV(uv,uNextImageAspect));
+          colour=mix(colour,mix(plateB,rawB,uRibbon),blend);
+        }
+
+        // Depth-of-field gallery atmosphere (subtle cool softening for far cards; 100% vivid on front/hover)
+        float stackMode=(1.-uRibbon)*(1.-uFocus);
+        float distFade=clamp(uDepth,0.,1.)*(1.-uHover);
+        float luma=dot(colour.rgb,vec3(.299,.587,.114));
+        colour.rgb=mix(colour.rgb,vec3(luma),distFade*.18*stackMode);
+        colour.rgb=mix(colour.rgb,vec3(.965,.969,.976),distFade*.16*stackMode);
+
+        // Acrylic glass diagonal specular sheen (sweeps cleanly across plate on scroll & hover)
+        float diag=uv.x*.72+uv.y*.52;
+        float sheenPos=mix(.74,.48,uHover)-uDepth*.14;
+        float sheen=exp(-pow((diag-sheenPos)*5.6,2.))*(.045+uHover*.085)*stackMode;
+        colour.rgb+=vec3(.92,.96,1.)*sheen;
+
+        // 1px precision dual-tone acrylic chamfer bevel (bright top-left light rim + cool graphite bottom-right edge)
+        float rimMask=smoothstep(-.0085,-.0022,d)*(1.-smoothstep(-.0012,.0005,d))*stackMode;
+        float lightDir=clamp((1.-uv.x)*.55+uv.y*.55,0.,1.);
+        vec3 bevelCol=mix(vec3(.09,.11,.15),vec3(1.,1.,1.),lightDir);
+        float bevelAlpha=mix(.16,.52,lightDir)+uHover*.22;
+        colour.rgb=mix(colour.rgb,bevelCol,rimMask*clamp(bevelAlpha,0.,.85));
+
+        // Subtle outer 1px architectural hairline so even light cards pop cleanly off #fafafa
+        float outerLine=smoothstep(-.0032,-.0008,d)*stackMode;
+        colour.rgb=mix(colour.rgb,mix(vec3(.76,.79,.84),vec3(.1,.27,1.),uHover*.42),outerLine*.42);
+
         if(uFocus>0.)colour=mix(colour,texture2D(uDetailTexture,fitUV(uv,uDetailAspect)),uFocus);
-        gl_FragColor=colour*uOpacity;
+        gl_FragColor=vec4(colour.rgb,colour.a*mask)*uOpacity;
       }`,
-    transparent:true,side:THREE.DoubleSide,depthWrite:true
+    transparent:true,side:THREE.DoubleSide,depthWrite:true,extensions:{derivatives:true}
   });}
+  function roundPath(ctx,x,y,w,h,r){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function isDarkArtwork(img){
+    const s=document.createElement('canvas');s.width=12;s.height=12;
+    const sc=s.getContext('2d',{willReadFrequently:true});sc.drawImage(img,0,0,12,12);
+    const d=sc.getImageData(0,0,12,12).data;let sum=0;
+    for(let i=0;i<d.length;i+=4)sum+=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
+    return (sum/(d.length/4))<128;
+  }
+  function composeAcrylicPlate(source,art){
+    const W=768,H=1024;
+    const c=document.createElement('canvas');c.width=W;c.height=H;
+    const ctx=c.getContext('2d');
+    const project=site.projects.find(p=>p.id===art.group);
+    const num=project?.number||'01';
+    const ratio=art.width/art.height;
+    const isLong=Boolean(art.previewCropped)||art.height/art.width>1.8;
+    const isWide=ratio>1.55;
+    const isSquare=!isLong&&!isWide&&ratio>=0.82&&ratio<=1.25;
+    const dark=isWide?true:isLong?false:isDarkArtwork(source);
+
+    // 1. Acrylic plate material base (anodized slate for dark hardware / frosted cool silver-white for light editorial)
+    const bg=ctx.createLinearGradient(0,0,W,H);
+    if(dark){bg.addColorStop(0,'#12151c');bg.addColorStop(.52,'#0d1016');bg.addColorStop(1,'#161b24');}
+    else{bg.addColorStop(0,'#f4f5f7');bg.addColorStop(.52,'#eceef2');bg.addColorStop(1,'#e4e7ee');}
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+    // 2. Subtle ambient color-echo aura inside the acrylic glass (gives cohesive hardware light tint)
+    ctx.save();
+    ctx.globalAlpha=dark?.22:.11;
+    ctx.filter='blur(44px)';
+    ctx.drawImage(source,-40,-40,W+80,H+80);
+    ctx.restore();
+
+    // Soft glass frost veil over the ambient tint
+    ctx.fillStyle=dark?'rgba(12,15,21,.64)':'rgba(242,244,248,.74)';
+    ctx.fillRect(0,0,W,H);
+
+    // Subtle precision inner registration border
+    ctx.strokeStyle=dark?'rgba(255,255,255,.08)':'rgba(20,24,32,.07)';
+    ctx.lineWidth=1.5;
+    roundPath(ctx,18,18,W-36,H-36,24);ctx.stroke();
+
+    // 3. Intelligent Artwork Framing (ZERO brutal horizontal cropping or messy raw full-bleed promo text!)
+    const padX=48,topSafe=82,botSafe=82,availW=W-padX*2,availH=H-topSafe-botSafe;
+    if(isLong){
+      // Minimalist Floating UI/E-Commerce Showcase Window
+      const winX=58,winY=90,winW=W-116,winH=H-180,barH=30,r=18;
+      ctx.save();
+      ctx.shadowColor='rgba(15,20,32,.16)';ctx.shadowBlur=42;ctx.shadowOffsetY=18;
+      ctx.fillStyle='#ffffff';roundPath(ctx,winX,winY,winW,winH,r);ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      roundPath(ctx,winX,winY,winW,winH,r);ctx.clip();
+      // Ultra-minimal top bar
+      ctx.fillStyle='#f7f8fa';ctx.fillRect(winX,winY,winW,barH);
+      ['#d5d8df','#d5d8df','#d5d8df'].forEach((col,i)=>{
+        ctx.fillStyle=col;ctx.beginPath();ctx.arc(winX+18+i*13,winY+barH/2,3.5,0,Math.PI*2);ctx.fill();
+      });
+      ctx.fillStyle='rgba(20,24,32,.08)';ctx.fillRect(winX,winY+barH-1,winW,1);
+      // Draw crisp top-aligned artwork cleanly inside the viewport window
+      const bodyH=winH-barH;
+      const drawW=winW;
+      const drawH=drawW*(source.naturalHeight/source.naturalWidth);
+      ctx.drawImage(source,winX,winY+barH,drawW,Math.max(bodyH,drawH));
+      // Subtle bottom fade inside viewport to hint continuous scroll cleanly
+      const bfade=ctx.createLinearGradient(0,winY+winH-60,0,winY+winH);
+      bfade.addColorStop(0,'rgba(255,255,255,0)');bfade.addColorStop(1,'rgba(244,246,249,.65)');
+      ctx.fillStyle=bfade;ctx.fillRect(winX,winY+winH-60,winW,60);
+      ctx.restore();
+
+      ctx.strokeStyle='rgba(20,24,32,.11)';ctx.lineWidth=1.5;
+      roundPath(ctx,winX,winY,winW,winH,r);ctx.stroke();
+    }else if(isWide){
+      // 100% Full-Width Uncropped Widescreen Banner Showcase positioned in upper-golden window for oblique stack visibility
+      const drawW=availW;
+      const drawH=Math.round(drawW*(source.naturalHeight/source.naturalWidth));
+      const x=padX,y=Math.round(topSafe+(availH-drawH)*.28);
+      // Subtle architectural alignment hairlines above & below banner
+      ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x,y-26);ctx.lineTo(x+drawW,y-26);ctx.moveTo(x,y+drawH+26);ctx.lineTo(x+drawW,y+drawH+26);ctx.stroke();
+      ctx.save();
+      ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=48;ctx.shadowOffsetY=20;
+      ctx.fillStyle='#090b0f';roundPath(ctx,x,y,drawW,drawH,14);ctx.fill();
+      ctx.restore();
+      ctx.save();
+      roundPath(ctx,x,y,drawW,drawH,14);ctx.clip();
+      ctx.drawImage(source,x,y,drawW,drawH);
+      ctx.restore();
+      ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1.5;
+      roundPath(ctx,x,y,drawW,drawH,14);ctx.stroke();
+    }else{
+      // 100% Full Uncropped Square Hardware Render or Vertical Poster/AI Visual
+      const sc=Math.min(availW/source.naturalWidth,availH/source.naturalHeight);
+      const drawW=Math.round(source.naturalWidth*sc);
+      const drawH=Math.round(source.naturalHeight*sc);
+      const x=Math.round((W-drawW)/2),y=Math.round(topSafe+(availH-drawH)*(isSquare?.36:.5));
+      ctx.save();
+      ctx.shadowColor=dark?'rgba(0,0,0,.5)':'rgba(15,20,32,.16)';
+      ctx.shadowBlur=44;ctx.shadowOffsetY=18;
+      ctx.fillStyle=dark?'#0c0e13':'#ffffff';
+      roundPath(ctx,x,y,drawW,drawH,14);ctx.fill();
+      ctx.restore();
+      ctx.save();
+      roundPath(ctx,x,y,drawW,drawH,14);ctx.clip();
+      ctx.drawImage(source,x,y,drawW,drawH);
+      ctx.restore();
+      ctx.strokeStyle=dark?'rgba(255,255,255,.16)':'rgba(20,24,32,.1)';ctx.lineWidth=1.5;
+      roundPath(ctx,x,y,drawW,drawH,14);ctx.stroke();
+    }
+
+    // 4. Ultra-Minimal Dieter Rams / Swiss Corner Registration Marks (少文字 · 克制高级)
+    const ink=dark?'rgba(244,246,250,.84)':'rgba(20,23,28,.82)';
+    const sub=dark?'rgba(244,246,250,.42)':'rgba(20,23,28,.42)';
+    ctx.fillStyle='#1944ff';
+    ctx.beginPath();ctx.arc(48,46,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=ink;
+    ctx.font='600 17px Poppins, Arial, sans-serif';
+    ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText(num,62,47);
+
+    const catTag=art.group==='campaign-banners'?'BANNER':art.group==='amazon-aplus'?'AMAZON A+':art.group==='product-pages'?'DETAIL UI':art.group==='visual-upgrade'?'WEB UI':art.group==='campaign-posters'?'POSTER':art.group==='ai-experiments'?'AI VISUAL':'3D RENDER';
+    ctx.fillStyle=sub;
+    ctx.font='500 12px Poppins, Arial, sans-serif';
+    ctx.textAlign='right';
+    ctx.fillText(catTag,W-48,47);
+
+    // Subtle bottom hairline + micro ratio indicator
+    ctx.fillStyle=dark?'rgba(255,255,255,.22)':'rgba(20,24,32,.2)';
+    ctx.fillRect(48,H-46,26,1.5);
+    const ratioTag=isLong?'LONG':isWide?'2.25 : 1':isSquare?'1 : 1':'2 : 3';
+    ctx.fillStyle=sub;
+    ctx.textAlign='right';
+    ctx.fillText(ratioTag,W-48,H-45);
+
+    return c;
+  }
   async function loadPreview(art,priority='low'){
     const source=new Image();source.decoding='async';source.fetchPriority=priority;source.src=`assets/stage/${art.id}.webp`;await source.decode();
     if(disposed)return null;
-    const blur=document.createElement('canvas');blur.width=Math.max(4,Math.round(32*source.naturalWidth/Math.max(source.naturalWidth,source.naturalHeight)));blur.height=Math.max(4,Math.round(32*source.naturalHeight/Math.max(source.naturalWidth,source.naturalHeight)));blur.getContext('2d').drawImage(source,0,0,blur.width,blur.height);
-    const a=new THREE.Texture(source),b=new THREE.CanvasTexture(blur);a.needsUpdate=true;a.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());b.minFilter=b.magFilter=THREE.LinearFilter;
-    // Upload each pair before the scene is revealed, instead of stalling its
-    // first moving frame with nine image decodes and GPU uploads together.
-    renderer.initTexture(a);renderer.initTexture(b);
-    textures.add(a);textures.add(b);return {sharp:a,blur:b};
+    const plateCanvas=composeAcrylicPlate(source,art);
+    const plateTex=new THREE.CanvasTexture(plateCanvas);
+    const rawTex=new THREE.Texture(source);
+    rawTex.needsUpdate=true;
+    const maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    plateTex.anisotropy=maxAniso;rawTex.anisotropy=maxAniso;
+    plateTex.minFilter=THREE.LinearMipmapLinearFilter;plateTex.magFilter=THREE.LinearFilter;
+    renderer.initTexture(plateTex);renderer.initTexture(rawTex);
+    textures.add(plateTex);textures.add(rawTex);
+    return {sharp:plateTex,blur:rawTex};
   }
   async function makeTexture(project){
     const pair=await loadPreview(project.cover,'high');loadTarget+=100/site.projects.length;return pair?{...pair,project}:null;
@@ -95,12 +287,17 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     return bounds;
   }
   function clearHover(){
-    if(hovered)gsap.to(hovered.inner.position,{x:0,y:0,duration:.5,ease:'expo.out'});
+    if(hovered){
+      gsap.to(hovered.inner.position,{x:0,y:0,duration:.5,ease:'expo.out'});
+      gsap.to(hovered.mesh.material.uniforms.uHover,{value:0,duration:.45,ease:'power2.out'});
+    }
     hovered=null;root.classList.remove('stack-hover');label.classList.remove('visible');
   }
   function setHover(card){
     if(hovered===card)return;clearHover();if(!card)return;
-    hovered=card;gsap.to(card.inner.position,{x:2/3,y:-.1,duration:.5,ease:'expo.out'});
+    hovered=card;
+    gsap.to(card.inner.position,{x:2/3,y:-.1,duration:.5,ease:'expo.out'});
+    gsap.to(card.mesh.material.uniforms.uHover,{value:1,duration:.4,ease:'power2.out'});
     void prepareDetail(card);
     label.textContent=card.project.title.split(' · ')[0];label.classList.add('visible');root.classList.add('stack-hover');
     preview.src=selectedArt(card).thumbnail;
@@ -120,11 +317,13 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     active.forEach((c,k)=>{c.order=k*step;});
     const poses=[];
     for(const c of cards){
-      c.visK+=((c.on?1:0)-c.visK)*(1-Math.pow(.88,factor));c.mesh.material.uniforms.uOpacity.value=c.visK*intro.opacity;
-      if(opened){if(opened!==c)c.holder.visible=false;continue;}
+      c.visK+=((c.on?1:0)-c.visK)*(1-Math.pow(.88,factor));
+      if(opened)continue;
+      c.mesh.material.uniforms.uOpacity.value=c.visK*intro.opacity;
       const position=loopPosition(c.order,offset,count,aspect);
       const pose={x:position.x,y:-(1-c.visK)*1.2,z:position.z};poses.push(pose);
       c.holder.position.set(pose.x,pose.y,pose.z);c.holder.rotation.set(0,-Math.PI/6,0);
+      c.mesh.material.uniforms.uDepth.value=clamp(Math.abs(pose.z)/9.5,0,1);
       c.holder.visible=c.visK>.02&&Math.abs(position.z)<12.5;
     }
     if(ribbon&&!opened){if(!ribbon.draw(cards,camera,poses,world))for(const c of cards)if(!c._stackFlat){ribbon.setFlat(c);c._stackFlat=true;}}
@@ -198,36 +397,83 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     const card=preferred||candidates.sort((a,b)=>Math.abs(a.holder.position.x)-Math.abs(b.holder.position.x))[0]||cards.find(c=>c.project.id===id);
     if(!card)return;
     card.openedArt=carousel?.selectedArt(card)||card.project.cover;
-    opened=card;clearHover();pointer.velocity=0;mouse.set(-10,-10);root.classList.add('stack-opening');
-    cards.forEach(c=>{c.holder.visible=c===card;});gsap.killTweensOf(card.inner.position);card.inner.position.set(0,0,0);card.mesh.material.uniforms.uOpacity.value=1;
+    // Capture current hover offset BEFORE clearing hover so the card NEVER teleports/snaps on click!
+    const wasHovered=hovered===card;
+    if(hovered&&hovered!==card){
+      gsap.to(hovered.inner.position,{x:0,y:0,duration:.35,ease:'power2.out'});
+      gsap.to(hovered.mesh.material.uniforms.uHover,{value:0,duration:.3,ease:'power2.out'});
+    }
+    hovered=null;root.classList.remove('stack-hover');label.classList.remove('visible');
+    opened=card;pointer.velocity=0;mouse.set(-10,-10);root.classList.add('stack-opening');
+
+    // Smoothly disperse and fade out neighboring cards instead of abruptly popping them invisible!
+    cards.forEach(c=>{
+      if(c===card)return;
+      if(c.holder.visible){
+        const dir=c.holder.position.z>=card.holder.position.z?1:-1;
+        gsap.to(c.mesh.material.uniforms.uOpacity,{value:0,duration:.32,ease:'power2.out',onComplete:()=>{if(opened===card)c.holder.visible=false;}});
+        gsap.to(c.holder.position,{z:c.holder.position.z+dir*1.4,duration:.38,ease:'power3.out'});
+      }
+    });
+
+    gsap.killTweensOf(card.inner.position);
     card.holder.visible=true;
-    // Motion starts on the click frame. Full-image decoding and the destination
-    // page prepare in parallel, so a cold long image never freezes the card.
+    card.mesh.renderOrder=100;
+    const uniforms=card.mesh.material.uniforms;
+    uniforms.uOpacity.value=1;
+    // Immediately arm detail sampler with already-decoded GPU rawTex so uFocus never stalls on cold decodes
+    uniforms.uDetailTexture.value=uniforms.uRawTexture.value;
+    uniforms.uDetailAspect.value=uniforms.uImageAspect.value;
     onPrepare?.(id);
-    const uniforms=card.mesh.material.uniforms,fit=openedPose(card),duration=.95,started=performance.now();
+
+    // Upgrade to 4K detail texture asynchronously in parallel if ready before arrival
+    void prepareDetail(card).then(detail=>{
+      if(disposed||ticket!==transition||!detail)return;
+      uniforms.uDetailTexture.value=detail.texture;
+      uniforms.uDetailAspect.value=detail.aspect;
+    });
+
+    const fit=openedPose(card),duration=.68;
+    let openPromise=null;
     await new Promise(resolve=>{
-      pendingOpenResolve=resolve;let motionDone=false,detailDone=false;
-      const finish=()=>{if(motionDone&&detailDone){card.focused=true;fitOpened(card);resolve();}};
-      void prepareDetail(card).then(detail=>{
-        if(disposed||ticket!==transition)return;
-        if(!detail){detailDone=true;finish();return;}
-        uniforms.uDetailTexture.value=detail.texture;uniforms.uDetailAspect.value=detail.aspect;
-        const remaining=Math.max(.18,duration-(performance.now()-started)/1000);
-        gsap.to(uniforms.uFocus,{value:1,duration:remaining,ease:'power2.inOut',onComplete:()=>{detailDone=true;finish();}});
+      pendingOpenResolve=resolve;
+      const tl=gsap.timeline({
+        defaults:{duration,ease:'expo.inOut'},
+        onComplete:()=>{card.focused=true;fitOpened(card);resolve();}
       });
-      gsap.to(card.holder.position,{x:0,y:fit.centreY,z:0,duration,ease:'power2.inOut'});
-      gsap.to(card.holder.rotation,{y:0,duration,ease:'power2.inOut'});
-      gsap.to(card.mesh.scale,{x:fit.x,y:fit.y,duration,ease:'power2.inOut',onUpdate:()=>{uniforms.uMeshAspect.value=.75*card.mesh.scale.x/card.mesh.scale.y;}});
-      gsap.to(camera.position,{x:0,y:0,z:fit.z,duration,ease:'power2.inOut',onUpdate:()=>camera.lookAt(0,0,0),onComplete:()=>{motionDone=true;fitOpened(card);finish();}});
+      // Smoothly bring inner hover offset to 0 with zero jump
+      tl.to(card.inner.position,{x:0,y:0,z:0},0);
+      tl.to(uniforms.uHover,{value:0,duration:.42,ease:'power2.out'},0);
+      tl.to(uniforms.uDepth,{value:0,duration:.35,ease:'power2.out'},0);
+      tl.to(uniforms.uFocus,{value:1,duration:.54,ease:'power3.inOut'},.04);
+      tl.to(card.holder.position,{x:0,y:fit.centreY,z:0},0);
+      tl.to(card.holder.rotation,{y:0},0);
+      tl.to(card.mesh.scale,{x:fit.x,y:fit.y,onUpdate:()=>{uniforms.uMeshAspect.value=.75*card.mesh.scale.x/card.mesh.scale.y;}},0);
+      tl.to(camera.position,{x:0,y:0,z:fit.z,onUpdate:()=>camera.lookAt(0,0,0)},0);
+      if(!wasHovered)tl.fromTo(card.inner.position,{z:0},{z:.25,duration:.2,yoyo:true,repeat:1,ease:'power2.out'},0);
+      // Overlap destination page reveal with the tail of the flight for zero dead pause!
+      tl.call(()=>{
+        if(!disposed&&ticket===transition&&!openPromise){
+          openPromise=Promise.resolve(onOpen?.(id));
+        }
+      },null,.48);
     });
     pendingOpenResolve=null;
-    if(!disposed&&ticket===transition)await onOpen?.(id);
+    if(!disposed&&ticket===transition){
+      await (openPromise||onOpen?.(id));
+    }
   }
   function close(){
     if(disposed)return;++transition;root.classList.remove('stack-opening');
-    if(opened){gsap.killTweensOf(opened.holder.position);gsap.killTweensOf(opened.holder.rotation);gsap.killTweensOf(opened.mesh.scale);gsap.killTweensOf(opened.mesh.material.uniforms.uFocus);opened.focused=false;opened.openedArt=null;opened.mesh.scale.set(1,1,1);opened.mesh.material.uniforms.uMeshAspect.value=.75;opened.mesh.material.uniforms.uFocus.value=0;}
-    gsap.killTweensOf(camera.position);pendingOpenResolve?.();pendingOpenResolve=null;opened=null;resize();placeCamera();intro.x=ribbon?0:-20;intro.opacity=0;
-    gsap.to(intro,{x:0,opacity:1,duration:ribbon ? .45 : 2,ease:'power2.out'});renderNeeded=true;
+    if(opened){
+      gsap.killTweensOf(opened.holder.position);gsap.killTweensOf(opened.holder.rotation);gsap.killTweensOf(opened.mesh.scale);
+      gsap.killTweensOf(opened.inner.position);gsap.killTweensOf(opened.mesh.material.uniforms.uFocus);gsap.killTweensOf(opened.mesh.material.uniforms.uOpacity);
+      opened.focused=false;opened.openedArt=null;opened.inner.position.set(0,0,0);opened.mesh.scale.set(1,1,1);
+      opened.mesh.material.uniforms.uMeshAspect.value=.75;opened.mesh.material.uniforms.uFocus.value=0;opened.mesh.renderOrder=0;
+    }
+    cards.forEach(c=>{gsap.killTweensOf(c.mesh.material.uniforms.uOpacity);gsap.killTweensOf(c.holder.position);});
+    gsap.killTweensOf(camera.position);pendingOpenResolve?.();pendingOpenResolve=null;opened=null;resize();placeCamera();intro.x=ribbon?0:-14;intro.opacity=0;
+    gsap.to(intro,{x:0,opacity:1,duration:ribbon?.52:1.4,ease:'expo.out'});renderNeeded=true;
   }
   const loading=await Promise.allSettled(site.projects.map(makeTexture));
   if(disposed){renderer.dispose();return null;}

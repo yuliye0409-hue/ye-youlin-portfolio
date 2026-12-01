@@ -61,7 +61,8 @@ async function buildOne(browser, style) {
   const viewport = isMobile
     ? { width: 454, height: 806 }
     : { width: 1123, height: 794 };
-  const page = await browser.newPage({ viewport, deviceScaleFactor: isMobile ? 2 : 1.5 });
+  // Capture Desktop at 2.2x (~2470px wide) & Mobile at 2x (~908px wide) so stitched JPGs are Retina-sharp
+  const page = await browser.newPage({ viewport, deviceScaleFactor: isMobile ? 2 : 2.2 });
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
 
@@ -104,12 +105,12 @@ async function buildOne(browser, style) {
 
   const pdfStat = await stat(outPdf);
 
-  // Capture each page once so we can stitch the downloadable HD JPG AND optional preview contact sheet
+  // Capture each page once at high quality so we can stitch ultra-sharp HD JPGs (<20MB) & optional contact sheet
   const needJpg = !isTech && Boolean(sharp);
   const pageBuffers = [];
   if (needJpg || (renderPreview && sharp)) {
     for (let i = 0; i < count; i++) {
-      const buf = await page.locator('.pdf-page').nth(i).screenshot({ type: 'jpeg', quality: 90 });
+      const buf = await page.locator('.pdf-page').nth(i).screenshot({ type: 'jpeg', quality: 95 });
       pageBuffers.push(buf);
     }
   }
@@ -119,21 +120,24 @@ async function buildOne(browser, style) {
   if (needJpg) {
     const outJpgName = outName.replace(/\.pdf$/i, '.jpg');
     const outJpg = path.join(root, 'output', 'pdf', outJpgName);
-    const gap = isMobile ? 12 : 16;
-    const pad = isMobile ? 16 : 24;
+    const gap = isMobile ? 10 : 16;
+    const pad = isMobile ? 14 : 24;
     const aspect = viewport.height / viewport.width;
-    const targetW = isMobile ? 640 : 1400;
-    // Dynamically cap width so total vertical stitched height never exceeds JPEG's 65535px limit
-    const maxSafeW = Math.floor((62000 - pad * 2 - (count - 1) * gap) / (count * aspect));
+    // Maximize resolution up to JPEG's 65535px vertical spec ceiling (~2360px wide Desktop, ~686px wide Mobile)
+    const targetW = isMobile ? 900 : 2400;
+    const maxSafeW = Math.floor((64800 - pad * 2 - (count - 1) * gap) / (count * aspect));
     const pw = Math.min(targetW, maxSafeW);
     const ph = Math.round(pw * aspect);
     const totalH = pad * 2 + count * ph + (count - 1) * gap;
     const composites = [];
     for (let i = 0; i < count; i++) {
-      const resized = await sharp(pageBuffers[i]).resize(pw, ph, { fit: 'fill' }).toBuffer();
+      const resized = await sharp(pageBuffers[i])
+        .resize(pw, ph, { fit: 'fill', kernel: sharp.kernel.lanczos3 })
+        .sharpen({ sigma: 0.45 })
+        .toBuffer();
       composites.push({ input: resized, left: pad, top: pad + i * (ph + gap) });
     }
-    await sharp({
+    const baseCanvas = sharp({
       create: {
         width: pw + pad * 2,
         height: totalH,
@@ -141,11 +145,22 @@ async function buildOne(browser, style) {
         background: { r: 226, g: 228, b: 233 },
       },
       limitInputPixels: false,
-    })
-      .composite(composites)
-      .jpeg({ quality: isMobile ? 80 : 82, mozjpeg: true })
-      .toFile(outJpg);
-    const jpgStat = await stat(outJpg);
+    }).composite(composites);
+
+    // Encode at maximum crispness (4:4:4 chroma for razor-sharp text) while strictly keeping file size <= 19.2 MB
+    const profiles = [
+      { quality: 94, chromaSubsampling: '4:4:4', mozjpeg: true },
+      { quality: 90, chromaSubsampling: '4:4:4', mozjpeg: true },
+      { quality: 88, chromaSubsampling: '4:2:0', mozjpeg: true },
+      { quality: 84, chromaSubsampling: '4:2:0', mozjpeg: true },
+      { quality: 78, chromaSubsampling: '4:2:0', mozjpeg: true },
+    ];
+    let jpgStat = null;
+    for (const opts of profiles) {
+      await baseCanvas.clone().jpeg(opts).toFile(outJpg);
+      jpgStat = await stat(outJpg);
+      if (jpgStat.size <= 19.2 * 1048576) break;
+    }
     outJpgRel = `output/pdf/${outJpgName}`;
     jpgSizeMB = Number((jpgStat.size / 1048576).toFixed(2));
   }

@@ -24,11 +24,52 @@
   <script type="module" src="stack-studio.js"></script>
 </head>
 <body>
-  <section id="studio-entry" class="studio-entry" aria-label="Yuli Studio 网站入口">
-    <button type="button" class="studio-entry-button" data-enter-studio aria-label="进入 Yuli Studio 作品集" aria-describedby="studio-entry-hint">
-      <span class="echo-text" data-echo-text><span class="echo-text__echo echo-text__echo--front" data-echo-index="0">Yuli Studio</span></span>
-    </button>
-    <p id="studio-entry-hint" class="studio-entry-hint">点击文字，进入作品集 <span aria-hidden="true">↗</span></p>
+  <section id="studio-entry" class="studio-entry" data-stage="loading" aria-label="Yuli Studio 网站入口">
+    <div class="entry-curtain entry-curtain--top" aria-hidden="true"></div>
+    <div class="entry-curtain entry-curtain--bottom" aria-hidden="true"></div>
+    <div class="entry-seam" aria-hidden="true"></div>
+    <div class="entry-grid-axis entry-grid-axis--h" aria-hidden="true"></div>
+    <div class="entry-grid-axis entry-grid-axis--v" aria-hidden="true"></div>
+    <div class="entry-corners" aria-hidden="true">
+      <span class="entry-corner is-tl"></span><span class="entry-corner is-tr"></span>
+      <span class="entry-corner is-bl"></span><span class="entry-corner is-br"></span>
+    </div>
+    <div class="entry-topbar" aria-hidden="true">
+      <span class="entry-brand-tag">YULI STUDIO <span class="entry-brand-sub"><i>/</i> VISUAL PORTFOLIO</span> 2026</span>
+      <span class="entry-status"><i class="entry-status-dot"></i><em data-entry-status>LOADING STUDIO</em></span>
+    </div>
+    <div class="entry-loader" data-entry-loader aria-live="polite">
+      <div class="entry-loader-ring" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none">
+          <circle class="ring-track" cx="60" cy="60" r="54" stroke-width="1"/>
+          <circle class="ring-arc" data-loader-arc cx="60" cy="60" r="54" stroke-width="1.5" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+        </svg>
+        <span class="entry-loader-num" data-loader-num>00</span>
+      </div>
+      <div class="entry-loader-meta">
+        <span class="entry-loader-label" data-loader-label>INITIALIZING 3D STAGE</span>
+        <div class="entry-loader-bar"><span data-loader-bar></span></div>
+      </div>
+    </div>
+    <div class="entry-stage" data-entry-stage>
+      <span class="entry-kicker" aria-hidden="true"><i class="entry-spark">✳</i> SHENZHEN · 3C VISUAL &amp; PRODUCT PRACTICE</span>
+      <button type="button" class="studio-entry-button" data-enter-studio aria-label="进入 Yuli Studio 作品集" aria-describedby="studio-entry-hint">
+        <span class="echo-text" data-echo-text><span class="echo-text__echo echo-text__echo--front" data-echo-index="0">Yuli Studio</span></span>
+      </button>
+      <button type="button" class="entry-enter-pill" data-enter-trigger aria-label="点击开启作品集">
+        <span class="entry-pill-dot" aria-hidden="true"></span>
+        <span>点击开启作品集</span>
+        <span class="entry-pill-sep" aria-hidden="true">/</span>
+        <span class="entry-pill-en">ENTER STUDIO</span>
+        <span class="entry-pill-arrow" aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <div class="entry-ripple-layer" data-entry-ripples aria-hidden="true"></div>
+    <div class="entry-bottombar" aria-hidden="true">
+      <span>09 SERIES · 69 VISUALS</span>
+      <p id="studio-entry-hint" class="studio-entry-hint">点击画面或按 ENTER 开启展览 <span aria-hidden="true">↗</span></p>
+      <span>PRODUCT · VISUAL · EMOTION</span>
+    </div>
   </section>
   <a class="skip-link" href="#home">跳至主要内容</a>
   <div class="reading-progress" aria-hidden="true"></div>

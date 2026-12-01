@@ -7,16 +7,16 @@ export function createCardCarousel({cards,projects,load,release}){
     if(!uniforms)return null;
     const sequence=[project.cover,...project.images.filter(art=>art.id!==project.cover.id)];
     copies.forEach(card=>{card.currentArt=project.cover;});
-    return {project,copies,sequence,index:0,current:{sharp:uniforms.uImageTexture.value,blur:uniforms.uBlurTexture.value},next:null,loading:false,mix:0,elapsed:-index*230,duration:4700+(index%3)*350};
+    return {project,copies,sequence,index:0,current:{sharp:uniforms.uImageTexture.value,blur:uniforms.uRawTexture.value},next:null,loading:false,mix:0,elapsed:-index*230,duration:4700+(index%3)*350};
   }).filter(Boolean);
   function apply(state){
     const current=state.current,next=state.next||current;
     for(const card of state.copies){
       const u=card.mesh.material.uniforms;
-      u.uImageTexture.value=current.sharp;u.uBlurTexture.value=current.blur;u.uImageAspect.value=current.sharp.image.width/current.sharp.image.height;
-      u.uNextImageTexture.value=next.sharp;u.uNextBlurTexture.value=next.blur;u.uNextImageAspect.value=next.sharp.image.width/next.sharp.image.height;u.uImageMix.value=state.mix;
+      u.uImageTexture.value=current.sharp;u.uRawTexture.value=current.blur;u.uImageAspect.value=current.blur.image.width/current.blur.image.height;
+      u.uNextImageTexture.value=next.sharp;u.uNextRawTexture.value=next.blur;u.uNextImageAspect.value=next.blur.image.width/next.blur.image.height;u.uImageMix.value=state.mix;
       // Before a click the detail sampler is only a placeholder, not a cache.
-      if(!card.openedArt&&!u.uFocus.value)u.uDetailTexture.value=current.sharp;
+      if(!card.openedArt&&!u.uFocus.value)u.uDetailTexture.value=current.blur;
       card.currentArt=state.sequence[state.index];
     }
   }

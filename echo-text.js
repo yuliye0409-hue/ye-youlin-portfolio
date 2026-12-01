@@ -12,7 +12,7 @@ export function mountEchoText(root,{reducedMotion=false}={}){
     const copy=document.createElement('span');
     copy.className='echo-text__echo';copy.dataset.echoIndex=String(index);
     copy.textContent=front.textContent;copy.setAttribute('aria-hidden','true');
-    copy.style.color=`color-mix(in srgb, #bc00ff ${Math.min(72,18+index*5)}%, #000)`;
+    copy.style.color=`color-mix(in srgb, ${index%3===0?'#1944ff':'#7c8492'} ${Math.min(68,16+index*4.5)}%, #171919)`;
     copy.style.opacity='0';copy.style.filter=`blur(${(blur*index/count).toFixed(2)}px)`;
     copies[index]=copy;fragment.append(copy);
   }

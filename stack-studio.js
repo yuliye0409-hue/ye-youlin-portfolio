@@ -89,7 +89,7 @@ if(params.get('export')==='pdf'){
       projectView.classList.add('project-flight-overlay');
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       projectView.classList.add('project-visible');
-      await new Promise(resolve=>setTimeout(resolve,500));
+      await new Promise(resolve=>setTimeout(resolve,440));
       if(serial!==routeSerial)return;
       stack?.releasePin?.();home.hidden=true;projectView.classList.remove('project-flight-overlay');
     }else{stack?.releasePin?.();home.hidden=true;projectView.classList.add('project-visible');}
@@ -132,6 +132,12 @@ if(params.get('export')==='pdf'){
     if(event.target.closest('[data-enter-about]')){event.preventDefault();setAboutUnlocked(true);await navigate('#about');return;}
     const link=event.target.closest('.project-open');if(link){event.preventDefault();await navigate(link.getAttribute('href'));return;}
     const zoom=event.target.closest('[data-image]');if(zoom&&activeProject){imageIndex=Number(zoom.dataset.image);imageOpener=zoom;showImage();lightbox.showModal();document.documentElement.classList.add('modal-open');return;}
+    const brandLink=event.target.closest('a.brand');
+    if(brandLink&&typeof window.reopenStudioEntry==='function'){
+      event.preventDefault();closeMenu();if(lightbox.open)lightbox.close();
+      window.reopenStudioEntry({onClosed:()=>{history.pushState({studioRoute:true},'','#home');void showHome('#home',false,false);}});
+      return;
+    }
     const hashLink=event.target.closest('a[href^="#"]');if(hashLink&&!hashLink.closest('.stack-index')){event.preventDefault();await navigate(hashLink.getAttribute('href'));return;}
     const copyButton=event.target.closest('[data-copy-email]');
     if(copyButton){try{
