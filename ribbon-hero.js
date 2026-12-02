@@ -56,7 +56,7 @@ export function createRibbonBridge(root){
     if(p>=.99995)return false;
     const unchanged=p===drawn&&cards.length===drawnCount;drawn=p;drawnCount=cards.length;
     world.scale.setScalar(1);stackCamera.updateMatrixWorld(true);
-    const count=Math.min(9,cards.length),head=mix(INITIAL_HEAD,length+count*2.13,span(p,0,RIBBON_END));
+    const count=Math.min(10,cards.length),head=mix(INITIAL_HEAD,length+count*2.13,span(p,0,RIBBON_END));
     for(let n=0;n<cards.length;n++){
       const card=cards[n],pose=poses[n];
       if(n>=count){

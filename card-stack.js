@@ -227,7 +227,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     ctx.textAlign='left';ctx.textBaseline='middle';
     ctx.fillText(num,62,47);
 
-    const catTag=art.group==='campaign-banners'?'BANNER':art.group==='amazon-aplus'?'AMAZON A+':art.group==='product-pages'?'DETAIL UI':art.group==='visual-upgrade'?'WEB UI':art.group==='campaign-posters'?'POSTER':art.group==='ai-experiments'?'AI VISUAL':'3D RENDER';
+    const catTag=art.group==='emotian-keycaps'?'IP DESIGN':art.group==='campaign-banners'?'BANNER':art.group==='amazon-aplus'?'AMAZON A+':art.group==='product-pages'?'DETAIL UI':art.group==='visual-upgrade'?'WEB UI':art.group==='campaign-posters'?'POSTER':art.group==='ai-experiments'?'AI VISUAL':'3D RENDER';
     ctx.fillStyle=sub;
     ctx.font='500 12px Poppins, Arial, sans-serif';
     ctx.textAlign='right';
@@ -236,7 +236,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     // Subtle bottom hairline + micro ratio indicator
     ctx.fillStyle=dark?'rgba(255,255,255,.22)':'rgba(20,24,32,.2)';
     ctx.fillRect(48,H-46,26,1.5);
-    const ratioTag=isLong?'LONG':isWide?'2.25 : 1':isSquare?'1 : 1':'2 : 3';
+    const ratioTag=isLong?'LONG':isWide?(ratio>1.95?'2.25 : 1':'16 : 9'):isSquare?'1 : 1':'2 : 3';
     ctx.fillStyle=sub;
     ctx.textAlign='right';
     ctx.fillText(ratioTag,W-48,H-45);
@@ -244,7 +244,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     return c;
   }
   async function loadPreview(art,priority='low'){
-    const source=new Image();source.decoding='async';source.fetchPriority=priority;source.src=`assets/stage/${art.id}.webp`;await source.decode();
+    const source=new Image();source.decoding='async';source.fetchPriority=priority;source.src=art.stage||`assets/stage/${art.id}.webp`;await source.decode();
     if(disposed)return null;
     const plateCanvas=composeAcrylicPlate(source,art);
     const plateTex=new THREE.CanvasTexture(plateCanvas);

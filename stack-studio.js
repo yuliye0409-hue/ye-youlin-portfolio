@@ -4,6 +4,7 @@ import {PrintDocument as PrintTechDocument} from './pdf-document.js';
 import {AboutStudio,mountAboutStudio} from './about-studio.js';
 import {ContactStudio,mountContactStudio} from './contact-studio.js';
 import {StackProjectPage} from './stack-components.js';
+import {mountIpCaseStudy} from './ip-case-study.js';
 import {RibbonExperience} from './ribbon-components.js';
 import {mountCardStack} from './card-stack.js';
 
@@ -42,7 +43,7 @@ if(params.get('export')==='pdf'){
   const pdfButton=document.querySelector('[data-pdf-toggle]'),pdfMenu=document.querySelector('#pdf-menu');
   const aboutMotion=mountAboutStudio(home.querySelector('#about'));
   const contactMotion=mountContactStudio(home.querySelector('#contact'));
-  let stack=null,stackMount=null,activeProject=null,preparedProject=null,homeY=0,imageIndex=0,imageOpener=null,toastTimer,scrollFrame=0,routeSerial=0,scrollTween=null,aboutUnlocked=false,attentionTimer,copyTimer;
+  let stack=null,stackMount=null,activeProject=null,preparedProject=null,homeY=0,imageIndex=0,imageOpener=null,lightboxItems=null,unmountIpCase=null,toastTimer,scrollFrame=0,routeSerial=0,scrollTween=null,aboutUnlocked=false,attentionTimer,copyTimer;
   // Only the Continue button opens this gate. Overflow locking is secondary:
   // while closed, there is no following phase in the document's scroll range.
   function setAboutUnlocked(value){
@@ -63,9 +64,15 @@ if(params.get('export')==='pdf'){
     if(!stackMount)stackMount=mountCardStack(shell,site,{onPrepare:prepareProject,onOpen:async id=>{history.pushState({studioRoute:true},'',`#work/${id}`);await showProject(id,true);},reducedMotion:motion.matches}).then(value=>{stack=value;window.stackDebug=()=>stack?.inspect();return value;});
     return stackMount;
   }
+  function openCustomGallery(items,idx,opener){
+    if(!items?.length)return;
+    lightboxItems=items;imageIndex=idx;imageOpener=opener;showImage();lightbox.showModal();document.documentElement.classList.add('modal-open');
+  }
   function prepareProject(id){
     const project=site.projects.find(p=>p.id===id);if(!project||preparedProject===id)return;
+    unmountIpCase?.();unmountIpCase=null;lightboxItems=null;
     projectView.innerHTML=StackProjectPage(site,project);preparedProject=id;
+    if(project.id==='emotian-keycaps')unmountIpCase=mountIpCaseStudy(projectView,{announce,openGallery:openCustomGallery});
     // Eager destination images decode while the clicked card is still flying.
     projectView.querySelectorAll('img[loading="eager"]').forEach(img=>{void img.decode().catch(()=>{});});
   }
@@ -101,6 +108,7 @@ if(params.get('export')==='pdf'){
     ++routeSerial;if(lightbox.open)lightbox.close();const fromProject=Boolean(activeProject);activeProject=null;
     if(!aboutUnlocked&&['#about','#about-impact','#contact'].includes(hash)){hash='#work';history.replaceState({studioRoute:true},'',hash);}
     if(!hash||hash==='#home'||hash==='#work')setAboutUnlocked(false);
+    unmountIpCase?.();unmountIpCase=null;lightboxItems=null;
     home.hidden=false;projectView.hidden=true;projectView.innerHTML='';preparedProject=null;projectView.className='';document.documentElement.dataset.view='home';
     document.title=`${site.brandName} — 视觉设计与产品表达`;closeMenu();
     jump(hash,restore,smooth);const current=await ensureStack();if(current?.inspect().renderer==='static'&&!smooth)jump(hash,restore);if(!smooth)current?.syncScroll?.();if(fromProject||current?.inspect().opened)current?.close();updateScroll();window.portfolioReady=true;
@@ -115,23 +123,25 @@ if(params.get('export')==='pdf'){
     }else{const smooth=!activeProject&&(hash==='#work'&&scrollY<workY()-innerHeight*.5||hash==='#home'&&scrollY>innerHeight*.5||hash==='#about'||hash==='#about-impact'||hash==='#contact');history.pushState({studioRoute:true},'',hash);await showHome(hash,hash==='#work'&&Boolean(activeProject),smooth);}
   }
   function showImage(){
-    const art=activeProject.images[imageIndex],holder=lightbox.querySelector('.lightbox-media'),img=holder.querySelector('img');
+    const list=lightboxItems||activeProject?.images||[];if(!list.length)return;
+    const art=list[imageIndex],holder=lightbox.querySelector('.lightbox-media'),img=holder.querySelector('img');
     holder.classList.remove('zoomed');holder.scrollTop=holder.scrollLeft=0;
-    img.src=art.src;img.alt=`${activeProject.title.split(' · ')[0]}，作品 ${imageIndex+1}`;img.width=art.width;img.height=art.height;
-    lightbox.querySelector('.image-count').textContent=`${String(imageIndex+1).padStart(2,'0')} / ${String(activeProject.images.length).padStart(2,'0')}`;
+    img.src=art.src;img.alt=art.title||`${activeProject.title.split(' · ')[0]}，作品 ${imageIndex+1}`;
+    if(art.width&&art.height){img.width=art.width;img.height=art.height;}else{img.removeAttribute('width');img.removeAttribute('height');}
+    lightbox.querySelector('.image-count').textContent=`${String(imageIndex+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;
     lightbox.querySelector('.image-original').href=art.src;lightbox.querySelector('.zoom-image').textContent='原尺寸放大 ＋';
   }
-  const stepImage=direction=>{if(activeProject){imageIndex=(imageIndex+direction+activeProject.images.length)%activeProject.images.length;showImage();}};
+  const stepImage=direction=>{const list=lightboxItems||activeProject?.images||[];if(list.length){imageIndex=(imageIndex+direction+list.length)%list.length;showImage();}};
   lightbox.querySelector('.close-image').addEventListener('click',()=>lightbox.close());
   lightbox.querySelector('.previous-image').addEventListener('click',()=>stepImage(-1));lightbox.querySelector('.next-image').addEventListener('click',()=>stepImage(1));
   lightbox.querySelector('.zoom-image').addEventListener('click',()=>{const zoomed=lightbox.querySelector('.lightbox-media').classList.toggle('zoomed');lightbox.querySelector('.zoom-image').textContent=zoomed?'适应屏幕 −':'原尺寸放大 ＋';});
   lightbox.addEventListener('keydown',event=>{if(event.key==='ArrowRight'){event.stopPropagation();stepImage(1);}if(event.key==='ArrowLeft'){event.stopPropagation();stepImage(-1);}});
-  lightbox.addEventListener('close',()=>{document.documentElement.classList.remove('modal-open');imageOpener?.focus({preventScroll:true});});
+  lightbox.addEventListener('close',()=>{lightboxItems=null;document.documentElement.classList.remove('modal-open');imageOpener?.focus({preventScroll:true});});
   document.addEventListener('click',async event=>{
     if(event.defaultPrevented)return;
     if(event.target.closest('[data-enter-about]')){event.preventDefault();setAboutUnlocked(true);await navigate('#about');return;}
     const link=event.target.closest('.project-open');if(link){event.preventDefault();await navigate(link.getAttribute('href'));return;}
-    const zoom=event.target.closest('[data-image]');if(zoom&&activeProject){imageIndex=Number(zoom.dataset.image);imageOpener=zoom;showImage();lightbox.showModal();document.documentElement.classList.add('modal-open');return;}
+    const zoom=event.target.closest('[data-image]');if(zoom&&activeProject){lightboxItems=null;imageIndex=Number(zoom.dataset.image);imageOpener=zoom;showImage();lightbox.showModal();document.documentElement.classList.add('modal-open');return;}
     const brandLink=event.target.closest('a.brand');
     if(brandLink&&typeof window.reopenStudioEntry==='function'){
       event.preventDefault();closeMenu();if(lightbox.open)lightbox.close();

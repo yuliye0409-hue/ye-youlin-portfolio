@@ -34,7 +34,7 @@ if(initialEntry){
       const STEPS=[
         [0,'INITIALIZING 3D STAGE'],
         [34,'CALIBRATING LIGHTING'],
-        [68,'09 SERIES · 69 VISUALS'],
+        [68,'10 SERIES · 81 VISUALS'],
         [94,'STUDIO READY'],
       ];
 
