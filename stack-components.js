@@ -9,6 +9,6 @@ export function StackProjectPage(s,p){
   const next=s.projects[(s.projects.indexOf(p)+1)%s.projects.length];
   const isIpCase=p.id==='emotian-keycaps';
   const body=isIpCase?IpCaseStudyContent(p):`<div class="stack-project-grid">${p.images.map((a,i)=>`<figure class="stack-project-art ${a.width/a.height>1.65||a.height/a.width>3?'art-full':''}"><button data-image="${i}" class="image-expand" aria-label="放大查看第 ${i+1} 张作品"><img src="${e(a.src)}" width="${a.width}" height="${a.height}" style="--native-max:${a.width/2}px" alt="${e(p.title.split(' · ')[0])}，作品 ${i+1}" loading="${i<2?'eager':'lazy'}" decoding="async"><span class="zoom-hint glass">放大查看 ＋</span></button></figure>`).join('')}</div>`;
-  const hint=isIpCase?'8 大交互章节 · 28 款盲盒与全生态实物 · 向下探索 ↓':`${p.images.length} 张作品 · 向下浏览 ↓`;
+  const hint=isIpCase?'9 大交互章节 · 360° 角色工程台 · 28 款换装与无价拆盒 · 向下探索 ↓':`${p.images.length} 张作品 · 向下浏览 ↓`;
   return `<section class="stack-project-page light-section" data-project="${e(p.id)}" aria-labelledby="project-title"><div class="stack-project-top"><a href="#work" class="back-to-work">← Yuli Studio / 作品展览</a><span>${e(p.number)} / ${e(p.category)}</span></div><div class="stack-project-head"><p class="eyebrow">${e(p.english)}</p><h1 id="project-title">${e(p.title.split(' · ')[0])}</h1><p>${e(p.description)}</p><span>${hint}</span></div>${body}<a class="stack-next project-open" href="#work/${e(next.id)}"><span>NEXT PROJECT / 下一个项目</span><strong>${e(next.title.split(' · ')[0])}</strong>${arrow}</a></section>`;
 }
