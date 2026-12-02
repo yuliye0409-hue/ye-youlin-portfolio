@@ -101,17 +101,21 @@ html[data-entry="leaving"] #main,html[data-entry="leaving"] #header{visibility:v
 .studio-entry[data-state="leaving"] .entry-topbar{opacity:0;transform:translateY(-14px)}
 .studio-entry[data-state="leaving"] .entry-bottombar{opacity:0;transform:translateY(14px)}
 
-/* Stage 1: Architectural Loader */
+/* Stage 2 (Post-Click): Architectural Works Loader */
 .entry-loader{
   position:absolute;z-index:4;
   display:flex;flex-direction:column;align-items:center;gap:22px;
   pointer-events:none;
-  transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .56s cubic-bezier(.22,1,.36,1),filter .48s ease;
+  opacity:0;transform:scale(.9) translateY(12px);filter:blur(4px);
+  transition:opacity .46s cubic-bezier(.22,1,.36,1),transform .54s cubic-bezier(.22,1,.36,1),filter .44s ease;
 }
-.studio-entry[data-stage="ready"] .entry-loader,
-.studio-entry[data-stage="closing"] .entry-loader,
+.studio-entry[data-stage="loading"] .entry-loader{
+  opacity:1;transform:scale(1) translateY(0);filter:blur(0);
+  transition-delay:.14s;
+}
 .studio-entry[data-state="leaving"] .entry-loader{
-  opacity:0;transform:scale(.86) translateY(-10px);filter:blur(4px);
+  opacity:0;transform:scale(.88) translateY(-10px);filter:blur(4px);
+  transition-delay:0s;transition-duration:.28s;
 }
 .entry-loader-ring{
   position:relative;width:136px;height:136px;
@@ -139,20 +143,21 @@ html[data-entry="leaving"] #main,html[data-entry="leaving"] #header{visibility:v
   border-radius:99px;transition:width .12s linear;
 }
 
-/* Stage 2: Interactive Ready Stage (Yuli Studio EchoText + Tactile Pill CTA) */
+/* Stage 1 (Opening): Interactive Home Entry (Yuli Studio EchoText + Tactile Pill CTA) */
 .entry-stage{
   position:relative;z-index:4;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
   padding:20px;max-width:100%;
   opacity:0;transform:translateY(22px) scale(.96);pointer-events:none;
-  transition:opacity .62s cubic-bezier(.22,1,.36,1),transform .72s cubic-bezier(.22,1,.36,1);
+  transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .58s cubic-bezier(.22,1,.36,1);
 }
 .studio-entry[data-stage="ready"] .entry-stage{
   opacity:1;transform:translateY(0) scale(1);pointer-events:auto;
 }
+.studio-entry[data-stage="loading"] .entry-stage,
 .studio-entry[data-state="leaving"] .entry-stage{
-  opacity:0;transform:scale(1.06);
-  transition:opacity .32s ease,transform .42s cubic-bezier(.22,1,.36,1);
+  opacity:0;transform:scale(1.06);pointer-events:none;
+  transition:opacity .28s ease,transform .38s cubic-bezier(.22,1,.36,1);
 }
 
 .entry-kicker{

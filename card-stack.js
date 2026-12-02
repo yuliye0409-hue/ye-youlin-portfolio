@@ -5,12 +5,13 @@ import {createCardCarousel} from './card-carousel.js';
 // The supplied Opaque Stack motion is adapted to real Yuli Studio projects.
 // Preview cards use an undistorted crop; project pages always use original ratios.
 export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=false}={}){
-  const canvas=root.querySelector('.stack-canvas'),loader=root.querySelector('.stack-loader');
+  const canvas=root.querySelector('.stack-canvas');
   const label=root.querySelector('.stack-cursor'),preview=root.querySelector('.stack-preview img');
   const index=root.querySelector('.stack-index');
   let disposed=false,ready=false,opened=null,hovered=null,frame=0,inView=false,mode='overview',filter=site.filters[0],transition=0,pendingOpenResolve=null;
   const THREE=window.THREE,gsap=window.gsap;
-  const fallback=()=>{document.documentElement.classList.remove('exhibition-pinned');root.classList.add('stack-static');const track=root.closest('.ribbon-experience');track?.classList.add('ribbon-static');track?.querySelectorAll('.ribbon-copy,.ribbon-controls').forEach(el=>{el.inert=false;el.setAttribute('aria-hidden','false');});root.querySelector('.stack-fallback').hidden=false;loader.hidden=true;canvas.hidden=true;window.stackReady=true;};
+  window.stackLoadProgress=0;
+  const fallback=()=>{document.documentElement.classList.remove('exhibition-pinned');root.classList.add('stack-static');const track=root.closest('.ribbon-experience');track?.classList.add('ribbon-static');track?.querySelectorAll('.ribbon-copy,.ribbon-controls').forEach(el=>{el.inert=false;el.setAttribute('aria-hidden','false');});root.querySelector('.stack-fallback').hidden=false;canvas.hidden=true;window.stackLoadProgress=100;window.stackReady=true;};
   if(reducedMotion||!THREE||!gsap){fallback();return {open:async id=>onOpen?.(id),close(){},dispose(){disposed=true;},inspect:()=>({renderer:'static',ready:true})};}
   let renderer;
   const hasRibbon=Boolean(root.closest('.ribbon-experience'));
@@ -258,7 +259,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     return {sharp:plateTex,blur:rawTex};
   }
   async function makeTexture(project){
-    const pair=await loadPreview(project.cover,'high');loadTarget+=100/site.projects.length;return pair?{...pair,project}:null;
+    const pair=await loadPreview(project.cover,'high');loadTarget+=100/site.projects.length;window.stackLoadProgress=Math.min(100,loadTarget);return pair?{...pair,project}:null;
   }
   function releasePreview(pair){for(const texture of [pair.sharp,pair.blur]){textures.delete(texture);texture.dispose();}}
   function selectedArt(card){return card.openedArt||carousel?.selectedArt(card)||card.project.cover;}
@@ -342,7 +343,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
   function render(time){
     if(disposed)return;frame=requestAnimationFrame(render);
     const delta=Math.min(50,time-(lastTime||time-16.67));lastTime=time;
-    if(!ready){loadCurrent+=(loadTarget-loadCurrent)*.15;loader.querySelector('span').textContent=`${Math.round(loadCurrent)}%`;}
+    if(!ready){loadCurrent+=(loadTarget-loadCurrent)*.15;}
     if(!inView&&!renderNeeded)return;
     ribbon?.update(time);
     layout(delta);pick();carousel?.update(delta,{active:ready&&inView&&!document.hidden&&mode==='overview'&&(!ribbon||ribbon.canInteract()),paused:Boolean(opened)||pointer.down,hovered:hovered?.project.id});renderer.render(scene,camera);renderNeeded=false;
@@ -489,7 +490,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
   if(!cards.length){fallback();cancelAnimationFrame(frame);return {open:async id=>onOpen?.(id),close(){},dispose(){observer.disconnect();resizer.disconnect();listeners.forEach(fn=>fn());renderer.dispose();},inspect:()=>({renderer:'static',ready:true})};}
   carousel=createCardCarousel({cards,projects:site.projects,load:loadPreview,release:releasePreview});
   renderer.compile(scene,camera);layout(16.67);renderer.render(scene,camera);
-  loader.querySelector('span').textContent='100%';ready=true;root.classList.add('stack-ready');gsap.to(loader,{opacity:0,duration:.35,onComplete:()=>{loader.hidden=true;}});
+  ready=true;root.classList.add('stack-ready');window.stackLoadProgress=100;
   if(!ribbon){gsap.to(intro,{x:0,opacity:1,duration:2,ease:'expo.out'});world.scale.setScalar(.825);gsap.to(world.scale,{x:1,y:1,z:1,duration:1,delay:.4,ease:'expo.out'});}
   window.stackReady=true;
   return {

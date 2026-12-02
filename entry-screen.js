@@ -12,7 +12,7 @@ if(initialEntry){
     const entryTemplate=initialEntry.cloneNode(true);
     let activeEntry=null;
 
-    function mountEntry(entry,{skipLoader=false,animateClose=false,onClosed=null}={}){
+    function mountEntry(entry,{animateClose=false,reopened=false,onClosed=null}={}){
       if(activeEntry)return;
       activeEntry=entry;
       const button=entry.querySelector('[data-enter-studio]');
@@ -22,6 +22,7 @@ if(initialEntry){
       const loaderArc=entry.querySelector('[data-loader-arc]');
       const loaderLabel=entry.querySelector('[data-loader-label]');
       const statusText=entry.querySelector('[data-entry-status]');
+      const hintText=entry.querySelector('#studio-entry-hint');
       const rippleLayer=entry.querySelector('[data-entry-ripples]');
       const motion=matchMedia('(prefers-reduced-motion: reduce)');
       const surrounding=[...document.body.children].filter(node=>node!==entry&&node.tagName!=='SCRIPT'&&node.tagName!=='NOSCRIPT');
@@ -35,10 +36,10 @@ if(initialEntry){
         [0,'INITIALIZING 3D STAGE'],
         [34,'CALIBRATING LIGHTING'],
         [68,'10 SERIES · 81 VISUALS'],
-        [94,'STUDIO READY'],
+        [94,'WORKS READY'],
       ];
 
-      let leaving=false;
+      let entering=false;
       let ready=false;
       let loadRaf=0;
       let fx=null;
@@ -55,20 +56,23 @@ if(initialEntry){
         }
       }
 
-      function markReady(){
-        if(ready||leaving)return;
+      function showHomeEntry(){
         ready=true;
-        setProgress(100);
+        setProgress(0);
         if(statusText)statusText.textContent='READY · CLICK TO ENTER';
+        if(hintText)hintText.innerHTML='点击画面或按 ENTER 开启展览 <span aria-hidden="true">↗</span>';
         entry.dataset.stage='ready';
         window.studioEntryReady=true;
       }
 
+      // Sequence:
+      // 1. Immediately present the Yuli Studio Home Entry screen (no preloader beforehand).
+      // 2. After clicking Home Entry, play the 3C Gallery Works Loader (00% -> 100%) synced with 3D works loading.
+      // 3. Once 100% loaded, split open the aperture shutter straight into the ready works stage.
       if(animateClose&&!motion.matches){
         entry.dataset.state='reopening';
         entry.dataset.stage='closing';
         if(statusText)statusText.textContent='RETURNING TO STUDIO';
-        // Force initial offscreen shutter pose, then glide curtains shut
         void entry.offsetHeight;
         requestAnimationFrame(()=>{
           delete entry.dataset.state;
@@ -79,7 +83,7 @@ if(initialEntry){
           html.dataset.entry='pending';
           onClosed?.();
           fx=mountEchoText(entry.querySelector('[data-echo-text]'),{reducedMotion:motion.matches});
-          markReady();
+          showHomeEntry();
           button.focus({preventScroll:true});
         },560);
       }else{
@@ -87,33 +91,8 @@ if(initialEntry){
         html.dataset.entry='pending';
         if(onClosed)onClosed();
         fx=mountEchoText(entry.querySelector('[data-echo-text]'),{reducedMotion:motion.matches});
+        showHomeEntry();
         requestAnimationFrame(()=>{entry.classList.add('is-mounted');});
-
-        if(skipLoader||motion.matches){
-          markReady();
-        }else{
-          const startTime=performance.now();
-          const minDuration=1050;
-          const maxDuration=1650;
-          let displayed=0;
-          function tickLoader(now){
-            if(ready||leaving)return;
-            const elapsed=now-startTime;
-            const assetsReady=Boolean(window.portfolioReady&&window.stackReady);
-            const timeRatio=Math.min(1,elapsed/minDuration);
-            const eased=1-Math.pow(1-timeRatio,2.6);
-            let target=eased*(assetsReady?100:92);
-            if(elapsed>=maxDuration)target=100;
-            displayed+=(target-displayed)*0.22;
-            if(target>=99.5&&displayed>=98.8){
-              markReady();
-              return;
-            }
-            setProgress(displayed);
-            loadRaf=requestAnimationFrame(tickLoader);
-          }
-          loadRaf=requestAnimationFrame(tickLoader);
-        }
       }
 
       function spawnRipples(event){
@@ -129,9 +108,41 @@ if(initialEntry){
         });
       }
 
+      function runWorksLoader(){
+        if(motion.matches){
+          setProgress(100);
+          return Promise.resolve();
+        }
+        return new Promise(resolve=>{
+          const startTime=performance.now();
+          const minDuration=reopened?760:1150;
+          const maxDuration=reopened?1200:2200;
+          let displayed=0;
+          function tickLoader(now){
+            const elapsed=now-startTime;
+            const isDirectProject=/^#work\/[a-z0-9-]+$/.test(location.hash);
+            const realStackPct=typeof window.stackLoadProgress==='number'?window.stackLoadProgress:(window.stackReady||isDirectProject?100:0);
+            const assetsReady=Boolean(window.portfolioReady&&(isDirectProject||window.stackReady));
+            const timeRatio=Math.min(1,elapsed/minDuration);
+            const eased=1-Math.pow(1-timeRatio,2.4);
+            let target=assetsReady?eased*100:Math.min(92,Math.max(eased*84,realStackPct*0.92));
+            if(elapsed>=maxDuration)target=100;
+            displayed+=(target-displayed)*0.22;
+            if(target>=99.5&&displayed>=98.8){
+              setProgress(100);
+              setTimeout(resolve,180);
+              return;
+            }
+            setProgress(displayed);
+            loadRaf=requestAnimationFrame(tickLoader);
+          }
+          loadRaf=requestAnimationFrame(tickLoader);
+        });
+      }
+
       function preventScroll(event){event.preventDefault();event.stopPropagation();}
       function keydown(event){
-        if(leaving){if(event.key!=='Tab')return;event.preventDefault();return;}
+        if(entering){if(event.key!=='Tab')return;event.preventDefault();return;}
         if(event.key==='Tab'){event.preventDefault();event.stopPropagation();button.focus({preventScroll:true});}
         else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End','Escape'].includes(event.key)){preventScroll(event);}
         else if((event.key==='Enter'||event.key===' ')&&event.target!==button&&event.target!==trigger){preventScroll(event);enter(event);}
@@ -139,23 +150,30 @@ if(initialEntry){
       function preference(){
         fx?.dispose();
         fx=mountEchoText(entry.querySelector('[data-echo-text]'),{reducedMotion:motion.matches});
-        if(motion.matches)markReady();
       }
 
       async function enter(event){
-        if(leaving)return;
-        if(!ready)markReady();
-        leaving=true;
-        cancelAnimationFrame(loadRaf);
+        if(!ready||entering)return;
+        entering=true;
         button.disabled=true;
         if(trigger)trigger.disabled=true;
-        entry.dataset.state='leaving';
-        html.dataset.entry='leaving';
         spawnRipples(event);
         fx?.burst(event);
+
+        // Phase 2: Play the 3C Gallery Works Loader right after clicking Home Entry
+        entry.dataset.stage='loading';
+        if(statusText)statusText.textContent='LOADING WORKS';
+        if(hintText)hintText.textContent='正在加载三维作品展览 · LOADING WORKS';
+        setProgress(0);
+        await runWorksLoader();
+        cancelAnimationFrame(loadRaf);
+
+        // Phase 3: Split-shutter aperture reveal directly into the loaded works stage
+        entry.dataset.state='leaving';
+        html.dataset.entry='leaving';
         scrollTo({top:0,behavior:'instant'});
 
-        const waitMs=motion.matches?80:920;
+        const waitMs=motion.matches?80:900;
         await new Promise(resolve=>setTimeout(resolve,waitMs));
 
         fx?.dispose();
@@ -180,7 +198,7 @@ if(initialEntry){
       button.addEventListener('click',enter);
       trigger?.addEventListener('click',enter);
       entry.addEventListener('click',event=>{
-        if(!ready||leaving)return;
+        if(!ready||entering)return;
         if(event.target.closest('[data-enter-studio],[data-enter-trigger]'))return;
         enter(event);
       });
@@ -190,9 +208,9 @@ if(initialEntry){
       if(activeEntry)return;
       const fresh=entryTemplate.cloneNode(true);
       document.body.prepend(fresh);
-      mountEntry(fresh,{skipLoader:true,animateClose:true,onClosed});
+      mountEntry(fresh,{animateClose:true,reopened:true,onClosed});
     };
 
-    mountEntry(initialEntry,{skipLoader:false,animateClose:false});
+    mountEntry(initialEntry,{animateClose:false,reopened:false});
   }
 }
