@@ -1,4 +1,5 @@
 import './action-tips.js';
+import {skillPage, mountSkillLibrary} from './skill-library.js';
 import {mountScrollReveal} from './ip-scroll-reveal.js';
 import {mountGooeyNav} from './gooey-nav.js';
 import {portfolio as site, categoryPages} from './portfolio.config.js';
@@ -74,6 +75,7 @@ if(params.get('export')==='pdf'){
     lightboxItems=items;imageIndex=idx;imageOpener=opener;showImage();lightbox.showModal();document.documentElement.classList.add('modal-open');
   }
   function pageFor(id) {
+    if(id===skillPage.id)return skillPage;
     return categoryPages.find(page => page.id === id || page.projects.some(project => project.id === id));
   }
   let reader = null;
@@ -81,6 +83,7 @@ if(params.get('export')==='pdf'){
   function prepareProject(id){
     const project=pageFor(id);if(!project||preparedProject===project.id)return;
     unmountIpCase?.();unmountIpCase=null;lightboxItems=null;
+    if(project===skillPage){ reader=null; mountSkillLibrary(projectView,announce); preparedProject=id; return; }
     projectView.innerHTML=StackProjectPage(site,project);preparedProject=project.id;
     reader=mountArtworkReader(projectView,project,openCustomGallery);
     if(projectView.querySelector('[data-ip-case]'))unmountIpCase=mountIpCaseStudy(projectView,{announce,openGallery:openCustomGallery});
@@ -132,6 +135,7 @@ if(params.get('export')==='pdf'){
   async function navigate(hash){
     closeMenu();
     if(!aboutUnlocked&&['#about','#about-impact','#contact'].includes(hash)){hash='#work';pointToContinue();}
+    if(hash==='#skill'){if(location.hash!==hash)history.pushState({studioRoute:true},'',hash);await showProject('skill');return;}
     const match=hash.match(/^#work\/([a-z0-9-]+)$/);
     if(match){
       if(categoryPages.some(page=>page.id===match[1])){history.pushState({studioRoute:true},'',hash);await showProject(match[1]);}
@@ -193,9 +197,9 @@ if(params.get('export')==='pdf'){
     if(event.target.closest('.pdf-menu-item'))closeMenu();
   });
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu();if(!lightbox.open&&activeProject&&!event.defaultPrevented){event.preventDefault();void navigate('#work');}}});
-  async function readRoute(){const match=location.hash.match(/^#work\/([a-z0-9-]+)$/);if(match){if(activeProject?.id!==match[1])await showProject(match[1]);}else await showHome(location.hash,Boolean(activeProject)&&location.hash==='#work');}
+  async function readRoute(){if(location.hash==='#skill'){if(activeProject!==skillPage)await showProject('skill');return;}const match=location.hash.match(/^#work\/([a-z0-9-]+)$/);if(match){if(activeProject?.id!==match[1])await showProject(match[1]);}else await showHome(location.hash,Boolean(activeProject)&&location.hash==='#work');}
   addEventListener('popstate',readRoute);
-  addEventListener('hashchange',()=>{const match=location.hash.match(/^#work\/([a-z0-9-]+)$/);if(!aboutUnlocked&&['#about','#about-impact','#contact'].includes(location.hash)||(match?.[1]||null)!==(activeProject?.id||null))void readRoute();});
+  addEventListener('hashchange',()=>{if(location.hash==='#skill'){void readRoute();return;}const match=location.hash.match(/^#work\/([a-z0-9-]+)$/);if(!aboutUnlocked&&['#about','#about-impact','#contact'].includes(location.hash)||(match?.[1]||null)!==(activeProject?.id||null))void readRoute();});
   motion.addEventListener('change',async()=>{scrollTween?.kill();stack?.dispose();stack=null;stackMount=null;shell.closest('.ribbon-experience').classList.remove('ribbon-static');shell.classList.remove('stack-static','stack-ready');shell.querySelector('.stack-fallback').hidden=true;shell.querySelector('.stack-canvas').hidden=false;await ensureStack();});
   for(const event of ['wheel','touchstart','pointerdown'])addEventListener(event,()=>{if(scrollTween){scrollTween.kill();scrollTween=null;stack?.resumePin?.();}},{passive:true});
   function updateScroll(){
@@ -205,7 +209,7 @@ if(params.get('export')==='pdf'){
     }
     const contactTop=aboutUnlocked?contact.getBoundingClientRect().top+y:Infinity,aboutTop=aboutUnlocked?about.getBoundingClientRect().top+y:Infinity;
     header.classList.toggle('scrolled',y>40||Boolean(activeProject));header.classList.add('on-light');
-    const probe=y+Math.min(innerHeight*.35,350),current=activeProject?'work':probe>=contactTop?'contact':probe>=aboutTop?'about':'work';
+    const probe=y+Math.min(innerHeight*.35,350),current=activeProject===skillPage?'skill':activeProject?'work':probe>=contactTop?'contact':probe>=aboutTop?'about':'work';
     navHighlights.forEach(update => update('#' + current));
     document.querySelector('.reading-progress').style.transform=`scaleX(${y/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`;
   }

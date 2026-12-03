@@ -1,0 +1,32 @@
+.skill-library { min-height: 100svh; }
+.library-wrap { max-width: 1240px; margin-inline: auto; padding: clamp(18px,3.5vw,62px) var(--gutter) 80px; }
+.library-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: clamp(24px,4vw,56px); }
+.library-heading .eyebrow,.library-meta { font-size: 10px; color: var(--muted); letter-spacing: .06em; }
+.library-heading h1 { font-size: clamp(42px,6vw,84px); font-weight: 400; letter-spacing: -.055em; margin-top: 14px; line-height: 1.12; }
+.library-heading>a,.library-actions>* { font-size: 12px; border-radius: 99px; border: 1px solid var(--line); padding: 9px 15px; }
+.library-columns { display: grid; grid-template-columns: minmax(150px,1fr) minmax(0,3fr); gap: clamp(28px,8vw,120px); padding-top: 28px; }
+.library-columns nav { display: grid; position: sticky; top: 96px; gap: 5px; }
+.library-columns nav button { color: inherit; font-size: 14px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-radius: 99px; }
+.library-columns nav button[aria-pressed=true] { background: var(--ink); color: #fff; }
+[data-theme=dark] .library-columns nav button[aria-pressed=true] { color: var(--ground); }
+.library-columns small { font-size: 10px; }
+.library-content input { font: inherit; color: inherit; font-size: 13px; width: 100%; border: 1px solid var(--line); border-radius: 24px; padding: 12px 18px; background: transparent; }
+.library-rows details { border-bottom: 1px solid var(--line); }
+.library-rows summary { display: grid; position: relative; cursor: pointer; padding: 23px 36px 23px 0; gap: 6px; list-style: none; }
+.library-rows summary::-webkit-details-marker { display: none; }
+.library-rows summary strong { font-size: clamp(20px,2vw,29px); font-weight: 450; letter-spacing: -.04em; }
+.library-rows summary i { position: absolute; right: 3px; top: 40%; font-style: normal; color: var(--muted); transition: transform .22s; }
+.library-rows details[open] summary i { transform: rotate(45deg); }
+.library-summary,.library-detail { font-size: 14px; line-height: 1.8; color: var(--muted); }
+.library-detail { padding: 8px 0 24px; }
+.library-detail li { margin: 5px 0 5px 1.4em; }
+.library-detail h3 { font-size: 15px; font-weight: 550; margin: 18px 0 5px; color: var(--ink); }
+.library-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.75; padding: 18px; background: var(--panel,#f1f2ee); border-radius: 10px; color: var(--ink); }
+.library-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; color: var(--ink); }
+.library-actions>*:hover,.library-heading>a:hover { border-color: currentColor; }
+@media(max-width:700px) {
+  .library-columns { display: block; }
+  .library-columns nav { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 18px; }
+  .library-columns nav button { gap: 8px; padding: 8px 10px; }
+  .library-heading>a { padding: 7px 10px; }
+}
