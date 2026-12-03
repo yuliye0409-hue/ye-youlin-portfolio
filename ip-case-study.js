@@ -195,6 +195,29 @@ function getAllFigures() {
   return SEASONS.flatMap(s => s.figures.map(f => ({ ...f, seasonId: s.id, seasonTag: s.tag, seasonShort: s.short })));
 }
 
+function identityCard(figure) {
+  const secret = Boolean(figure.isSecret);
+  const kind = secret ? 'secret' : 'regular';
+  const number = secret ? 'NO.07' : figure.code;
+  const printed = figure.id === 's1-esc' || figure.id === 's1-sec';
+  const front = printed ? `<img src="${BASE}/id-card-${kind}.png" width="364" height="564" alt="">` :
+    `<span class="ip-idcard-print">
+      ${secret ? '' : `<strong>${number} · ${figure.name}</strong>`}
+      <img src="${figure.scene}" alt="">
+      <span class="ip-idcard-imprint">${figure.outfit} · ${figure.ratio}</span>
+    </span>`;
+  return `<button type="button" class="ip-figure-card" data-idcard="${kind}" data-figure="${figure.id}" aria-label="${figure.name} · ${figure.outfit}，${secret ? '隐藏款' : '常规款'} ${figure.ratio}，身份卡背面" aria-pressed="false">
+    <span class="ip-idcard-tilt"><span class="ip-idcard-turn">
+      <span class="ip-idcard-face ip-idcard-front">${front}</span>
+      <span class="ip-idcard-face ip-idcard-back" aria-hidden="true">
+        <small>${number} · ${secret ? 'SECRET' : figure.charId.toUpperCase()}</small>
+        <span>${svgEWave(56, 'currentColor', 'currentColor', 'pulse', false, false)}<strong>EMOTIAN</strong></span>
+        <small>${secret ? 'SECRET EDITION' : 'EMOTIAN KEYCAPS'}</small>
+      </span>
+    </span></span>
+  </button>`;
+}
+
 export function IpCaseStudyContent({standalone = false} = {}) {
   const leadTag = standalone ? 'h1' : 'p';
   return `
@@ -235,7 +258,7 @@ export function IpCaseStudyContent({standalone = false} = {}) {
 
       <button type="button" class="ip-hero-visual" data-ip-zoom="${BASE}/hero-neon-split.jpg" data-ip-title="EMOTIAN KEYCAPS · 六大情绪键帽角色霓虹视觉">
         <img src="${BASE}/hero-neon-split.jpg" alt="EMOTIAN KEYCAPS 六大角色霓虹视觉" loading="eager" decoding="async">
-        <span class="ip-zoom-badge">放大查看 ＋</span>
+        <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
       </button>
     </div>
 
@@ -279,7 +302,7 @@ export function IpCaseStudyContent({standalone = false} = {}) {
         <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/scene-esc-desk.jpg" data-ip-title="ESC 咔粒 · 桌面情绪陪伴场景">
           <div class="ip-figure-media">
             <img src="${BASE}/scene-esc-desk.jpg" alt="ESC 咔粒桌面陪伴场景" loading="eager" decoding="async">
-            <span class="ip-zoom-badge">放大查看 ＋</span>
+            <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
           </div>
           <div class="ip-caption-bar">
             <strong>PRESS TO FEEL · 按下键帽，切换今日精神状态</strong>
@@ -422,33 +445,21 @@ export function IpCaseStudyContent({standalone = false} = {}) {
         <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/dieline-single-box.png" data-ip-title="单盒盲盒全展开 1:1 矢量刀模（72×72×110mm）">
           <div class="ip-figure-media">
             <img src="${BASE}/dieline-single-box.png" alt="单盒盲盒 1:1 矢量刀模" loading="lazy" decoding="async">
-            <span class="ip-zoom-badge">放大查看 ＋</span>
+            <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
           </div>
           <div class="ip-caption-bar"><strong>单盒盲盒全展开刀模 · 303×288mm</strong><span>72×72×110mm · +3mm 出血</span></div>
         </button>
         <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/mockup-05-display-box.png" data-ip-title="S1 6入端盒展示箱、双身份卡与脉冲胶带实拍">
           <div class="ip-figure-media">
             <img src="${BASE}/mockup-05-display-box.png" alt="6入端盒展示箱实物" loading="lazy" decoding="async">
-            <span class="ip-zoom-badge">放大查看 ＋</span>
+            <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
           </div>
           <div class="ip-caption-bar"><strong>Blueprint → Reality · 6 入端盒实拍</strong><span>222×150×116mm</span></div>
         </button>
         <div class="ip-idcards-box">
           <div class="ip-console-code">COLLECTIBLE ID CARDS (55×85mm R5) &amp; BOM</div>
           <div class="ip-idcards-pair">
-            ${['regular', 'secret'].map(kind => {
-              const secret = kind === 'secret';
-              return `<button type="button" class="ip-figure-card" data-idcard="${kind}" aria-label="${secret ? '黑金隐藏款' : '常规款'}身份卡背面" aria-pressed="false">
-                <span class="ip-idcard-tilt"><span class="ip-idcard-turn">
-                  <span class="ip-idcard-face ip-idcard-front"><img src="${BASE}/id-card-${kind}.png" width="364" height="564" alt="" loading="lazy"></span>
-                  <span class="ip-idcard-face ip-idcard-back" aria-hidden="true">
-                    <small>${secret ? 'NO.07 · SECRET' : 'NO.01 · ESC'}</small>
-                    <span>${svgEWave(56, 'currentColor', 'currentColor', 'pulse', false, false)}<strong>EMOTIAN</strong></span>
-                    <small>${secret ? 'SECRET EDITION' : 'EMOTIAN KEYCAPS'}</small>
-                  </span>
-                </span></span>
-              </button>`;
-            }).join('')}
+            ${SEASONS[0].figures.filter(f => f.id === 's1-esc' || f.isSecret).map(identityCard).join('')}
           </div>
           <div class="ip-bom-grid">
             <div class="ip-bom-cell"><strong>单盒彩盒</strong><span>72×72×110mm · 350g白卡哑膜+UV</span></div>
@@ -476,7 +487,7 @@ export function IpCaseStudyContent({standalone = false} = {}) {
         <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/mockup-07-unified-hero.png" data-ip-title="EMOTIAN KEYCAPS S1 · 全套实物周边统一场景大合集">
           <div class="ip-figure-media">
             <img src="${BASE}/mockup-07-unified-hero.png" alt="全套实物周边全家福" loading="lazy" decoding="async">
-            <span class="ip-zoom-badge">放大查看 ＋</span>
+            <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
           </div>
           <div class="ip-caption-bar"><strong>HERO SHOT · 全套实物统一场景全家福</strong><span>盲盒 / 手机壳 / 帆布袋 / 咖啡杯套 / 贴纸 / 立牌</span></div>
         </button>
@@ -487,7 +498,7 @@ export function IpCaseStudyContent({standalone = false} = {}) {
             <div class="ip-figure-media">
               <img src="${m.img}" alt="${m.title}" loading="lazy" decoding="async">
               <span class="ip-mockup-cat">${m.cat}</span>
-              <span class="ip-zoom-badge">放大查看 ＋</span>
+              <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
             </div>
             <div class="ip-caption-bar">
               <div><strong>${m.no} · ${m.title}</strong></div>
@@ -523,7 +534,7 @@ export function IpCaseStudyContent({standalone = false} = {}) {
               <div class="ip-social-sub">${p.sub}</div>
               <div class="ip-social-hash" style="color:${p.color}">${p.tags}</div>
             </div>
-            <span class="ip-zoom-badge">放大查看 ＋</span>
+            <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
           </button>
         `).join('')}
       </div>
@@ -542,7 +553,7 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
 
   const cardEvents = new AbortController();
   const cardOptions = {signal: cardEvents.signal};
-  for (const card of host.querySelectorAll('.ip-idcards-pair button')) {
+  function bindIdentityCard(card, options) {
     function tilt(event) {
       const bounds = card.getBoundingClientRect();
       const axis = fraction => Math.max(-1, Math.min(1, fraction * 2 - 1));
@@ -555,18 +566,19 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
       card.style.removeProperty('--tilt-x');
       card.style.removeProperty('--tilt-y');
     }
-    card.addEventListener('pointerdown', tilt, cardOptions);
-    card.addEventListener('pointermove', tilt, cardOptions);
-    card.addEventListener('pointerleave', settle, cardOptions);
-    card.addEventListener('pointercancel', settle, cardOptions);
+    card.addEventListener('pointerdown', tilt, options);
+    card.addEventListener('pointermove', tilt, options);
+    card.addEventListener('pointerleave', settle, options);
+    card.addEventListener('pointercancel', settle, options);
     card.addEventListener('pointerup', event => {
       if (event.pointerType !== 'mouse') settle();
-    }, cardOptions);
+    }, options);
     card.addEventListener('click', () => {
       settle();
       card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true'));
-    }, cardOptions);
+    }, options);
   }
+  host.querySelectorAll('[data-idcard]').forEach(card => bindIdentityCard(card, cardOptions));
 
   const ALL_FIGS = getAllFigures();
   const state = {
@@ -806,7 +818,7 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
           ` : `
             <button type="button" class="ip-sheet-viewer" data-ip-zoom="${sheetSrc}" data-ip-title="${sheetTitle}">
               <img src="${sheetSrc}" alt="${sheetTitle}" loading="eager" decoding="async">
-              <span class="ip-zoom-badge">全屏高清查看 ＋</span>
+              <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
             </button>
           `}
         </div>
@@ -828,9 +840,9 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
           </div>
           <div class="ip-spec-grid">
             <div class="ip-spec-cell"><span>FIGURE HEIGHT</span><strong>${c.heightMm}</strong></div>
-            <button type="button" class="ip-spec-cell is-copy" data-ip-copy-hex="${c.bodyColor}"><span>BODY PVC</span><strong><i class="ip-swatch-dot" style="background:${c.bodyColor}"></i>${c.bodyColor}</strong></button>
-            <button type="button" class="ip-spec-cell is-copy" data-ip-copy-hex="${c.ledColor}"><span>LED EMISSION</span><strong><i class="ip-swatch-dot" style="background:${c.ledColor}"></i>${c.ledColor}</strong></button>
-            <button type="button" class="ip-spec-cell is-copy" data-ip-copy-hex="${c.btnColor}"><span>CHEST BUTTON</span><strong><i class="ip-swatch-dot" style="background:${c.btnColor}"></i>${c.btnColor}</strong></button>
+            <button type="button" class="ip-spec-cell is-copy" data-tip="复制色值" data-ip-copy-hex="${c.bodyColor}"><span>BODY PVC</span><strong><i class="ip-swatch-dot" style="background:${c.bodyColor}"></i>${c.bodyColor}</strong></button>
+            <button type="button" class="ip-spec-cell is-copy" data-tip="复制色值" data-ip-copy-hex="${c.ledColor}"><span>LED EMISSION</span><strong><i class="ip-swatch-dot" style="background:${c.ledColor}"></i>${c.ledColor}</strong></button>
+            <button type="button" class="ip-spec-cell is-copy" data-tip="复制色值" data-ip-copy-hex="${c.btnColor}"><span>CHEST BUTTON</span><strong><i class="ip-swatch-dot" style="background:${c.btnColor}"></i>${c.btnColor}</strong></button>
           </div>
           <div class="ip-genesis-thumbs">
             <button type="button" class="ip-mini-archive-btn ${state.genesisTab === 'expr' ? 'is-active' : ''}" data-ip-genesis-tab="expr">
@@ -890,7 +902,7 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
           <button type="button" class="ip-action-card ${a.charId === c.id ? 'is-current-char' : ''}" data-ip-zoom="${a.img}" data-ip-title="${a.vol} · ${a.charLabel} · ${a.cn}（${a.en}）">
             <div class="ip-action-media">
               <img src="${a.img}" alt="${a.charLabel} ${a.cn}" loading="lazy" decoding="async">
-              <span class="ip-zoom-badge">放大 ＋</span>
+              <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
             </div>
             <div class="ip-action-meta">
               <strong>${a.cn}</strong>
@@ -1018,9 +1030,9 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
     const box = host.querySelector('[data-ip-swatches]');
     if (box) {
       box.innerHTML = SWATCHES.map(sw =>
-        `<button type="button" class="ip-swatch-card" data-ip-copy-hex="${sw.hex}" style="background:${sw.bg};color:${sw.dark ? '#0B0E14' : '#FFFFFF'}">
+        `<button type="button" class="ip-swatch-card" data-tip="复制色值" aria-label="复制 ${sw.cn} 色值 ${sw.hex}" data-ip-copy-hex="${sw.hex}" style="background:${sw.bg};color:${sw.dark ? '#0B0E14' : '#FFFFFF'}">
           <div>
-            <div class="ip-swatch-top"><span style="color:${sw.ac}">${sw.name}</span><span>复制 ↗</span></div>
+            <div class="ip-swatch-top"><span style="color:${sw.ac}">${sw.name}</span><i class="ui-icon icon-copy" aria-hidden="true"></i></div>
             <div class="ip-swatch-cn">${sw.cn}</div>
           </div>
           <div>
@@ -1038,7 +1050,7 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
           <div class="ip-trackb-head">TRACK B · 6 大 IP 角色机身色 × LED 发光色板（点击复制光色 HEX）</div>
           <div class="ip-trackb-chips">
             ${CHARACTERS.map(ch => `
-              <button type="button" class="ip-trackb-chip" data-ip-copy-hex="${ch.ledColor}">
+              <button type="button" class="ip-trackb-chip" data-tip="复制色值" data-ip-copy-hex="${ch.ledColor}">
                 <span class="ip-trackb-pair"><i style="background:${ch.bodyColor}"></i><i style="background:${ch.ledColor}"></i></span>
                 <div><strong>${ch.keyLabel} ${ch.cnName}</strong><span>${ch.bodyColor} / ${ch.ledColor}</span></div>
               </button>
@@ -1108,25 +1120,9 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
               <span class="ip-box-badge">点击拆盒 ✦</span>
             </div>
           </button>
-        ` : `
-          <div class="ip-reveal-card ${drawn.isSecret ? 'is-secret' : ''}">
-            <div class="ip-reveal-particles" aria-hidden="true">
-              ${Array.from({ length: 12 }).map((_, i) => `<i style="--ang:${i * 30}deg;--col:${i % 3 === 0 ? '#E8FF2A' : i % 3 === 1 ? '#3CE8D2' : '#0038C6'}"></i>`).join('')}
-            </div>
-            <div class="ip-reveal-top">
-              <span>${drawn.seasonTag} · ${drawn.code}</span>
-              <span class="ip-reveal-rarity ${drawn.isSecret ? 'is-secret' : ''}">${drawn.isSecret ? '★ 1:72 隐藏款命中！' : `常规款 ${drawn.ratio}`}</span>
-            </div>
-            <div class="ip-reveal-media">
-              <img src="${drawn.scene}" alt="${drawn.name} ${drawn.outfit}">
-            </div>
-            <div class="ip-reveal-meta">
-              <strong>${drawn.name} · ${drawn.outfit}</strong>
-              <span>已点亮下方 28 款收藏图鉴 ✓</span>
-            </div>
-          </div>
-        `}
+        ` : identityCard(drawn)}
       </div>`;
+    if (isRevealed) bindIdentityCard(box.querySelector('[data-idcard]'));
   }
 
   function renderVault() {
@@ -1164,14 +1160,14 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
           </div>
           <button type="button" class="ip-vault-thumb ${isScene ? 'is-scene' : ''}" data-ip-zoom="${src}" data-ip-title="${cur.tag} · ${f.name}（${f.outfit}）">
             <img src="${src}" alt="${f.name} ${f.outfit}" class="${isScene ? 'is-cover' : 'is-contain'}" loading="lazy" decoding="async">
-            <span class="ip-zoom-badge">放大 ＋</span>
+            <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
           </button>
           <div class="ip-vault-foot">
             <div>
               <div class="ip-vault-name">${f.name}</div>
               <div class="ip-vault-outfit">${f.isSecret ? '✦ ' : ''}${f.outfit}</div>
             </div>
-            <button type="button" class="ip-vault-try-btn" data-ip-vault-try="${f.id}">对比 ↗</button>
+            <button type="button" class="ip-vault-try-btn" data-ip-vault-try="${f.id}" data-tip="对比造型" aria-label="对比 ${f.name} 的造型"><i class="ui-icon icon-compare" aria-hidden="true"></i></button>
           </div>
         </div>`;
       }).join('');
@@ -1406,7 +1402,7 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
       if (state.seasonId !== fig.seasonId) state.seasonId = fig.seasonId;
       renderUnboxer();
       renderVault();
-      announce?.(fig.isSecret ? `★ 欧气爆棚！拆出隐藏款：${fig.name} · ${fig.outfit}` : `拆盒成功：${fig.name} · ${fig.outfit}（已点亮图鉴）`);
+      host.querySelector('.ip-unbox-stage [data-idcard]')?.focus({preventScroll:true});
       return;
     }
 

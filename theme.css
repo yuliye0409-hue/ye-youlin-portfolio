@@ -94,3 +94,33 @@
   }
 }
 
+.ui-icon {
+  display: inline-block; flex: none; width: 17px; height: 17px; background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.icon-copy { --icon: url('assets/ui/lucide/copy.svg'); }
+.icon-zoom { --icon: url('assets/ui/lucide/zoom-in.svg'); }
+.icon-zoom-out { --icon: url('assets/ui/lucide/zoom-out.svg'); }
+.icon-external { --icon: url('assets/ui/lucide/external-link.svg'); }
+.icon-compare { --icon: url('assets/ui/lucide/columns-2.svg'); }
+.action-tooltip {
+  position: fixed; z-index: 999; pointer-events: none; white-space: nowrap;
+  padding: 5px 9px; border-radius: 6px; background: #222525; color: #fff;
+  font: 500 11px/1.5 var(--font); letter-spacing: 0;
+}
+[data-theme="dark"] .action-tooltip { background: #eceee9; color: #171919; }
+.entry-topbar .theme-toggle {
+  pointer-events: auto; margin: -8px 0 -8px 0; width: 40px; height: 40px;
+  color: #202324; background: #f3f4f1; border: 1px solid #0002; box-shadow: none;
+}
+.entry-topbar .entry-status { margin-left: auto; }
+[data-theme="dark"] .entry-topbar .theme-toggle { background: var(--panel); color: var(--ink); border-color: var(--line); }
+.ip-case .ip-zoom-badge { display: grid; place-items: center; padding: 0; width: 30px; height: 30px; }
+.ip-case [data-ip-zoom]:focus-visible .ip-zoom-badge { opacity: 1; transform: none; }
+.ip-case .ip-vault-try-btn, .lightbox-controls :is(.zoom-image,.image-original) {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+}
+@media (max-width: 520px) {
+  .entry-topbar { gap: 8px; }
+  .entry-topbar .entry-status em { display: none; }
+}

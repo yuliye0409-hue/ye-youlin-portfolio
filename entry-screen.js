@@ -1,4 +1,5 @@
 import {mountEchoText} from './echo-text.js';
+import {themeToggle} from './portfolio.components.js';
 
 const initialEntry=document.querySelector('#studio-entry');
 const html=document.documentElement;
@@ -15,6 +16,10 @@ if(initialEntry){
     function mountEntry(entry,{animateClose=false,reopened=false,onClosed=null}={}){
       if(activeEntry)return;
       activeEntry=entry;
+      entry.querySelector('.entry-topbar').insertAdjacentHTML('beforeend',themeToggle);
+      const themeButton=entry.querySelector('[data-theme-toggle]');
+      themeButton.setAttribute('aria-pressed',String(html.dataset.theme==='dark'));
+      themeButton.dataset.tip=html.dataset.theme==='dark'?'切换至浅色模式':'切换至深色模式';
       const button=entry.querySelector('[data-enter-studio]');
       const trigger=entry.querySelector('[data-enter-trigger]');
       const loaderNum=entry.querySelector('[data-loader-num]');
@@ -143,7 +148,12 @@ if(initialEntry){
       function preventScroll(event){event.preventDefault();event.stopPropagation();}
       function keydown(event){
         if(entering){if(event.key!=='Tab')return;event.preventDefault();return;}
-        if(event.key==='Tab'){event.preventDefault();event.stopPropagation();button.focus({preventScroll:true});}
+        if(event.key==='Tab'){
+          const controls=[themeButton,button,trigger].filter(Boolean);
+          const next=(controls.indexOf(document.activeElement)+(event.shiftKey?-1:1)+controls.length)%controls.length;
+          event.preventDefault();controls[next].focus({preventScroll:true});
+        }
+        else if(event.target===themeButton)return;
         else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End','Escape'].includes(event.key)){preventScroll(event);}
         else if((event.key==='Enter'||event.key===' ')&&event.target!==button&&event.target!==trigger){preventScroll(event);enter(event);}
       }
@@ -199,7 +209,7 @@ if(initialEntry){
       trigger?.addEventListener('click',enter);
       entry.addEventListener('click',event=>{
         if(!ready||entering)return;
-        if(event.target.closest('[data-enter-studio],[data-enter-trigger]'))return;
+        if(event.target.closest('[data-enter-studio],[data-enter-trigger],[data-theme-toggle]'))return;
         enter(event);
       });
     }

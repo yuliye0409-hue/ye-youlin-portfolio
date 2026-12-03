@@ -1852,71 +1852,27 @@
   color: #E8FF2A;
 }
 
-.ip-reveal-card {
-  position: relative;
-  width: 268px;
-  border-radius: 16px;
-  background: #141925;
-  border: 1.5px solid rgba(60, 232, 210, .55);
-  padding: 14px;
-  color: #fff;
-  animation: ip-reveal-pop .52s cubic-bezier(.22, 1, .36, 1) both;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, .48);
+.ip-unbox-stage [data-idcard] { width: min(100%, 248px); }
+.ip-idcard-print {
+  position: relative; display: block; aspect-ratio: 364 / 564;
+  text-align: center; border-radius: inherit; color: #e8ff2a;
+  background: url('assets/work/emotian-keycaps/id-card-regular.png') center / 100% 100% no-repeat;
 }
-.ip-reveal-card.is-secret {
-  border-color: #E8FF2A;
-  box-shadow: 0 0 42px rgba(232, 255, 42, .35);
+.ip-idcard-print > strong, .ip-idcard-imprint {
+  position: absolute; left: 10%; right: 10%; display: grid; place-items: center;
+  font: 700 14px/1.15 monospace;
 }
-@keyframes ip-reveal-pop {
-  0% { opacity: 0; transform: scale(.72) rotateY(-28deg) translateY(20px); }
-  100% { opacity: 1; transform: scale(1) rotateY(0) translateY(0); }
+.ip-idcard-print > strong { top: 3%; height: 9%; background: #0038c6; }
+.ip-idcard-print > img {
+  position: absolute; left: 7.7%; top: 14.9%; width: 84.6%; height: 61.7%;
+  box-sizing: border-box; object-fit: cover; border: 2px solid currentColor; border-radius: 6%;
 }
-.ip-reveal-particles {
-  position: absolute;
-  left: 50%;
-  top: 45%;
-  width: 0;
-  height: 0;
-  pointer-events: none;
+.ip-idcard-imprint {
+  top: 80.4%; height: 6.8%; background: #111214; color: #3ce8d2;
 }
-.ip-reveal-particles i {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--col);
-  animation: ip-confetti .72s cubic-bezier(.16, 1, .3, 1) forwards;
-}
-@keyframes ip-confetti {
-  0% { transform: rotate(var(--ang)) translateX(0) scale(1.2); opacity: 1; }
-  100% { transform: rotate(var(--ang)) translateX(155px) scale(.2); opacity: 0; }
-}
-.ip-reveal-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 9.5px;
-  color: #94a3b8;
-  margin-bottom: 10px;
-}
-.ip-reveal-rarity {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(60, 232, 210, .16);
-  color: #3CE8D2;
-  font-weight: 700;
-}
-.ip-reveal-rarity.is-secret { background: #E8FF2A; color: #0B0E14; }
-.ip-reveal-media {
-  aspect-ratio: 4 / 5;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #0B0E14;
-}
-.ip-reveal-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ip-reveal-meta { margin-top: 12px; text-align: center; }
-.ip-reveal-meta strong { display: block; font-size: 14px; color: #fff; }
-.ip-reveal-meta span { display: block; font-size: 10px; color: #3CE8D2; margin-top: 4px; }
+[data-idcard="secret"] .ip-idcard-print { background-image: url('assets/work/emotian-keycaps/id-card-secret.png'); color: #f3cb6f; }
+[data-idcard="secret"] .ip-idcard-print > img { left: 9.9%; top: 15.6%; width: 80.2%; height: 53.9%; }
+[data-idcard="secret"] .ip-idcard-imprint { top: 78%; height: 7%; color: #fff; }
 
 /* Vault Card Upgrades */
 .ip-vault-card.is-owned {
@@ -2241,7 +2197,7 @@
 .stack-project-top + .ip-case { margin-top: clamp(16px, 2vw, 28px); }
 
 /* Collectible ID cards keep a fixed hit area as their printed face tilts. */
-.ip-idcards-pair .ip-figure-card {
+.ip-figure-card[data-idcard] {
   border: 0; overflow: visible; background: transparent; perspective: 800px;
   border-radius: 9.4% / 6.1%; cursor: pointer;
 }
@@ -2265,13 +2221,13 @@
 .ip-idcard-back small { font-size: 8px; letter-spacing: .07em; }
 [data-idcard="secret"] .ip-idcard-back { color: #f3cb6f; background: #151619; }
 @media (prefers-reduced-motion: reduce) { .ip-idcard-turn { transition: none; } }
-.ip-idcards-pair .ip-figure-card:hover img { transform: none; }
+.ip-figure-card[data-idcard]:hover img { transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .ip-idcard-tilt {
     transform: rotateX(calc(-12deg * var(--tilt-y, 0))) rotateY(calc(12deg * var(--tilt-x, 0))) scale(var(--lift, 1));
     transition: transform .42s cubic-bezier(.2,1.4,.32,1), box-shadow .35s;
   }
-  .ip-idcards-pair [data-tilting] { --lift: 1.045; z-index: 1; }
+  [data-idcard][data-tilting] { --lift: 1.045; z-index: 1; }
   [data-tilting] .ip-idcard-tilt {
     box-shadow: calc(-5px * var(--tilt-x)) calc(7px - 4px * var(--tilt-y)) 16px #0003;
     transition-duration: .14s;
@@ -2282,6 +2238,6 @@
     border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(var(--foil, 235 246 255) / .3);
     transition: opacity .22s;
   }
-  .ip-idcards-pair [data-idcard="secret"] { --foil: 255 219 145; }
+  [data-idcard="secret"] { --foil: 255 219 145; }
   [data-tilting] .ip-idcard-face::after { opacity: 1; }
 }

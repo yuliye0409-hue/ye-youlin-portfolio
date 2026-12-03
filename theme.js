@@ -10,10 +10,9 @@
     const dark = preference === 'dark' || (preference !== 'light' && system.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.querySelector('meta[name="theme-color"]').content = dark ? '#151718' : '#fafafa';
-    const toggle = document.querySelector('[data-theme-toggle]');
-    if (toggle) {
+    for (const toggle of document.querySelectorAll('[data-theme-toggle]')) {
       toggle.setAttribute('aria-pressed', String(dark));
-      toggle.title = dark ? '切换至浅色模式' : '切换至深色模式';
+      toggle.dataset.tip = dark ? '切换至浅色模式' : '切换至深色模式';
     }
   }
 

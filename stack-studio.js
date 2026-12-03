@@ -1,3 +1,4 @@
+import './action-tips.js';
 import {mountScrollReveal} from './ip-scroll-reveal.js';
 import {mountGooeyNav} from './gooey-nav.js';
 import {portfolio as site, categoryPages} from './portfolio.config.js';
@@ -146,12 +147,19 @@ if(params.get('export')==='pdf'){
     img.src=art.src;img.alt=art.title||`${activeProject.title.split(' · ')[0]}，作品 ${imageIndex+1}`;
     if(art.width&&art.height){img.width=art.width;img.height=art.height;}else{img.removeAttribute('width');img.removeAttribute('height');}
     lightbox.querySelector('.image-count').textContent=`${String(imageIndex+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;
-    lightbox.querySelector('.image-original').href=art.src;lightbox.querySelector('.zoom-image').textContent='原尺寸放大 ＋';
+    lightbox.querySelector('.image-original').href=art.src;
+    setZoomControl(false);
   }
   const stepImage=direction=>{const list=lightboxItems||activeProject?.images||[];if(list.length){imageIndex=(imageIndex+direction+list.length)%list.length;showImage();}};
   lightbox.querySelector('.close-image').addEventListener('click',()=>lightbox.close());
   lightbox.querySelector('.previous-image').addEventListener('click',()=>stepImage(-1));lightbox.querySelector('.next-image').addEventListener('click',()=>stepImage(1));
-  lightbox.querySelector('.zoom-image').addEventListener('click',()=>{const zoomed=lightbox.querySelector('.lightbox-media').classList.toggle('zoomed');lightbox.querySelector('.zoom-image').textContent=zoomed?'适应屏幕 −':'原尺寸放大 ＋';});
+  function setZoomControl(zoomed) {
+    const control=lightbox.querySelector('.zoom-image');
+    control.dataset.tip=zoomed?'适应屏幕':'原尺寸放大';
+    control.setAttribute('aria-label',control.dataset.tip);
+    control.firstElementChild.classList.toggle('icon-zoom-out',zoomed);
+  }
+  lightbox.querySelector('.zoom-image').addEventListener('click',()=>setZoomControl(lightbox.querySelector('.lightbox-media').classList.toggle('zoomed')));
   lightbox.addEventListener('keydown',event=>{if(event.key==='ArrowRight'){event.stopPropagation();stepImage(1);}if(event.key==='ArrowLeft'){event.stopPropagation();stepImage(-1);}});
   lightbox.addEventListener('close',()=>{if(imageOpener?.matches('.reader-stage,.landscape-card'))reader?.restoreOriginal(imageIndex);lightboxItems=null;document.documentElement.classList.remove('modal-open');imageOpener?.focus({preventScroll:true});});
   document.addEventListener('click',async event=>{

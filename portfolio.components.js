@@ -10,7 +10,7 @@ const pdfLink = (s, cls='pill',label='下载作品集',mobile=false)=> {
   return downloadFileLink(href, filename, cls, label);
 };
 
-const themeToggle = `<button type="button" class="theme-toggle glass" data-theme-toggle aria-label="深色模式" aria-pressed="false">
+export const themeToggle = `<button type="button" class="theme-toggle glass" data-theme-toggle aria-label="深色模式" aria-pressed="false">
   <svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.3 14.1A8.5 8.5 0 0 1 9.9 3.7a8.5 8.5 0 1 0 10.4 10.4Z"/></svg>
   <svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
 </button>`;
