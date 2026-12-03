@@ -1,8 +1,11 @@
-import {portfolio as site} from './portfolio.config.js';
+import {mountScrollReveal} from './ip-scroll-reveal.js';
+import {mountGooeyNav} from './gooey-nav.js';
+import {portfolio as site, categoryPages} from './portfolio.config.js';
 import {Header,Footer,PrintDocument,PrintMobileDocument} from './portfolio.components.js';
 import {PrintDocument as PrintTechDocument} from './pdf-document.js';
 import {AboutStudio,mountAboutStudio} from './about-studio.js';
 import {ContactStudio,mountContactStudio} from './contact-studio.js';
+import {mountArtworkReader} from './artwork-reader.js';
 import {StackProjectPage} from './stack-components.js';
 import {mountIpCaseStudy} from './ip-case-study.js';
 import {RibbonExperience} from './ribbon-components.js';
@@ -40,11 +43,12 @@ if(params.get('export')==='pdf'){
   const home=main.querySelector('#home-view'),projectView=main.querySelector('#project-view'),shell=main.querySelector('[data-stack-shell]'),aboutPhase=home.querySelector('#about-phase'),continueButton=shell.querySelector('[data-enter-about]');
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),lightbox=document.querySelector('#image-dialog'),toast=document.querySelector('.toast');
   const menuButton=document.querySelector('.menu-toggle'),menu=document.querySelector('#mobile-menu');
+  const navHighlights = [header.querySelector('.nav-dock'), menu].map(mountGooeyNav);
   const pdfButton=document.querySelector('[data-pdf-toggle]'),pdfMenu=document.querySelector('#pdf-menu');
   const aboutMotion=mountAboutStudio(home.querySelector('#about'));
   const contactMotion=mountContactStudio(home.querySelector('#contact'));
   let stack=null,stackMount=null,activeProject=null,preparedProject=null,homeY=0,imageIndex=0,imageOpener=null,lightboxItems=null,unmountIpCase=null,toastTimer,scrollFrame=0,routeSerial=0,scrollTween=null,aboutUnlocked=false,attentionTimer,copyTimer;
-  // Only the Continue button opens this gate. Overflow locking is secondary:
+  // Explicit navigation and the Continue button open the second phase:
   // while closed, there is no following phase in the document's scroll range.
   function setAboutUnlocked(value){
     aboutUnlocked=value;aboutPhase.hidden=!value;aboutPhase.inert=!value;footer.hidden=!value;
@@ -68,11 +72,17 @@ if(params.get('export')==='pdf'){
     if(!items?.length)return;
     lightboxItems=items;imageIndex=idx;imageOpener=opener;showImage();lightbox.showModal();document.documentElement.classList.add('modal-open');
   }
+  function pageFor(id) {
+    return categoryPages.find(page => page.id === id || page.projects.some(project => project.id === id));
+  }
+  let reader = null;
+  function focusChapter(id) { reader?.selectProject(id); }
   function prepareProject(id){
-    const project=site.projects.find(p=>p.id===id);if(!project||preparedProject===id)return;
+    const project=pageFor(id);if(!project||preparedProject===project.id)return;
     unmountIpCase?.();unmountIpCase=null;lightboxItems=null;
-    projectView.innerHTML=StackProjectPage(site,project);preparedProject=id;
-    if(project.id==='emotian-keycaps')unmountIpCase=mountIpCaseStudy(projectView,{announce,openGallery:openCustomGallery});
+    projectView.innerHTML=StackProjectPage(site,project);preparedProject=project.id;
+    reader=mountArtworkReader(projectView,project,openCustomGallery);
+    if(projectView.querySelector('[data-ip-case]'))unmountIpCase=mountIpCaseStudy(projectView,{announce,openGallery:openCustomGallery});
     // Eager destination images decode while the clicked card is still flying.
     projectView.querySelectorAll('img[loading="eager"]').forEach(img=>{void img.decode().catch(()=>{});});
   }
@@ -87,9 +97,10 @@ if(params.get('export')==='pdf'){
     else{scrollTo({top:y,behavior:'instant'});focusAbout();}
   }
   async function showProject(id,fromStack=false){
-    const project=site.projects.find(p=>p.id===id);if(!project)return showHome('#work');
+    const project=pageFor(id);if(!project)return showHome('#work');
     const serial=++routeSerial;if(lightbox.open)lightbox.close();closeMenu();setAboutUnlocked(false);
     if(!activeProject)homeY=scrollY;
+    if(id!==project.id)history.replaceState(history.state,'','#work/'+project.id);
     activeProject=project;prepareProject(id);projectView.hidden=false;
     projectView.classList.toggle('project-arriving',!motion.matches);document.documentElement.dataset.view='project';
     if(fromStack&&!motion.matches){
@@ -102,6 +113,10 @@ if(params.get('export')==='pdf'){
     }else{stack?.releasePin?.();home.hidden=true;projectView.classList.add('project-visible');}
     scrollTo({top:0,behavior:'instant'});document.title=`${project.title.split(' · ')[0]} — ${site.brandName}`;updateScroll();
     projectView.querySelector('#project-title').setAttribute('tabindex','-1');projectView.querySelector('#project-title').focus({preventScroll:true});
+    if(id!==project.id && project.projects.length>1){
+      if(window.studioEntered) focusChapter(id);
+      else window.addEventListener('studio:entered',()=>{if(activeProject===project)focusChapter(id);},{once:true});
+    }
     window.portfolioReady=true;
   }
   async function showHome(hash=location.hash,restore=false,smooth=false){
@@ -109,7 +124,7 @@ if(params.get('export')==='pdf'){
     if(!aboutUnlocked&&['#about','#about-impact','#contact'].includes(hash)){hash='#work';history.replaceState({studioRoute:true},'',hash);}
     if(!hash||hash==='#home'||hash==='#work')setAboutUnlocked(false);
     unmountIpCase?.();unmountIpCase=null;lightboxItems=null;
-    home.hidden=false;projectView.hidden=true;projectView.innerHTML='';preparedProject=null;projectView.className='';document.documentElement.dataset.view='home';
+    reader=null;home.hidden=false;projectView.hidden=true;projectView.innerHTML='';preparedProject=null;projectView.className='';document.documentElement.dataset.view='home';
     document.title=`${site.brandName} — 视觉设计与产品表达`;closeMenu();
     jump(hash,restore,smooth);const current=await ensureStack();if(current?.inspect().renderer==='static'&&!smooth)jump(hash,restore);if(!smooth)current?.syncScroll?.();if(fromProject||current?.inspect().opened)current?.close();updateScroll();window.portfolioReady=true;
   }
@@ -118,13 +133,15 @@ if(params.get('export')==='pdf'){
     if(!aboutUnlocked&&['#about','#about-impact','#contact'].includes(hash)){hash='#work';pointToContinue();}
     const match=hash.match(/^#work\/([a-z0-9-]+)$/);
     if(match){
-      if(!activeProject){homeY=scrollY;scrollTo({top:workY(),behavior:'instant'});const current=await ensureStack();await current?.open(match[1]);}
+      if(categoryPages.some(page=>page.id===match[1])){history.pushState({studioRoute:true},'',hash);await showProject(match[1]);}
+      else if(!activeProject){homeY=scrollY;scrollTo({top:workY(),behavior:'instant'});const current=await ensureStack();await current?.open(match[1]);}
       else{history.pushState({studioRoute:true},'',hash);await showProject(match[1]);}
     }else{const smooth=!activeProject&&(hash==='#work'&&scrollY<workY()-innerHeight*.5||hash==='#home'&&scrollY>innerHeight*.5||hash==='#about'||hash==='#about-impact'||hash==='#contact');history.pushState({studioRoute:true},'',hash);await showHome(hash,hash==='#work'&&Boolean(activeProject),smooth);}
   }
   function showImage(){
     const list=lightboxItems||activeProject?.images||[];if(!list.length)return;
     const art=list[imageIndex],holder=lightbox.querySelector('.lightbox-media'),img=holder.querySelector('img');
+    holder.classList.toggle('reader-long', Boolean(imageOpener?.matches('.reader-stage,.landscape-card') && art.height / art.width > 2));
     holder.classList.remove('zoomed');holder.scrollTop=holder.scrollLeft=0;
     img.src=art.src;img.alt=art.title||`${activeProject.title.split(' · ')[0]}，作品 ${imageIndex+1}`;
     if(art.width&&art.height){img.width=art.width;img.height=art.height;}else{img.removeAttribute('width');img.removeAttribute('height');}
@@ -136,10 +153,11 @@ if(params.get('export')==='pdf'){
   lightbox.querySelector('.previous-image').addEventListener('click',()=>stepImage(-1));lightbox.querySelector('.next-image').addEventListener('click',()=>stepImage(1));
   lightbox.querySelector('.zoom-image').addEventListener('click',()=>{const zoomed=lightbox.querySelector('.lightbox-media').classList.toggle('zoomed');lightbox.querySelector('.zoom-image').textContent=zoomed?'适应屏幕 −':'原尺寸放大 ＋';});
   lightbox.addEventListener('keydown',event=>{if(event.key==='ArrowRight'){event.stopPropagation();stepImage(1);}if(event.key==='ArrowLeft'){event.stopPropagation();stepImage(-1);}});
-  lightbox.addEventListener('close',()=>{lightboxItems=null;document.documentElement.classList.remove('modal-open');imageOpener?.focus({preventScroll:true});});
+  lightbox.addEventListener('close',()=>{if(imageOpener?.matches('.reader-stage,.landscape-card'))reader?.restoreOriginal(imageIndex);lightboxItems=null;document.documentElement.classList.remove('modal-open');imageOpener?.focus({preventScroll:true});});
   document.addEventListener('click',async event=>{
     if(event.defaultPrevented)return;
     if(event.target.closest('[data-enter-about]')){event.preventDefault();setAboutUnlocked(true);await navigate('#about');return;}
+    const chapter=event.target.closest('[data-chapter]');if(chapter){focusChapter(chapter.dataset.chapter);return;}
     const link=event.target.closest('.project-open');if(link){event.preventDefault();await navigate(link.getAttribute('href'));return;}
     const zoom=event.target.closest('[data-image]');if(zoom&&activeProject){lightboxItems=null;imageIndex=Number(zoom.dataset.image);imageOpener=zoom;showImage();lightbox.showModal();document.documentElement.classList.add('modal-open');return;}
     const brandLink=event.target.closest('a.brand');
@@ -148,7 +166,15 @@ if(params.get('export')==='pdf'){
       window.reopenStudioEntry({onClosed:()=>{history.pushState({studioRoute:true},'','#home');void showHome('#home',false,false);}});
       return;
     }
-    const hashLink=event.target.closest('a[href^="#"]');if(hashLink&&!hashLink.closest('.stack-index')){event.preventDefault();await navigate(hashLink.getAttribute('href'));return;}
+    const hashLink=event.target.closest('a[href^="#"]');if(hashLink&&!hashLink.closest('.stack-index')){
+      event.preventDefault();
+      const destination=hashLink.getAttribute('href');
+      if(hashLink.closest('.nav-dock,#mobile-menu') && ['#about','#contact'].includes(destination)){
+        setAboutUnlocked(true);
+      }
+      await navigate(destination);
+      return;
+    }
     const copyButton=event.target.closest('[data-copy-email]');
     if(copyButton){try{
       await navigator.clipboard.writeText(site.email);announce('邮箱已复制');clearTimeout(copyTimer);
@@ -172,9 +198,11 @@ if(params.get('export')==='pdf'){
     const contactTop=aboutUnlocked?contact.getBoundingClientRect().top+y:Infinity,aboutTop=aboutUnlocked?about.getBoundingClientRect().top+y:Infinity;
     header.classList.toggle('scrolled',y>40||Boolean(activeProject));header.classList.add('on-light');
     const probe=y+Math.min(innerHeight*.35,350),current=activeProject?'work':probe>=contactTop?'contact':probe>=aboutTop?'about':'work';
-    header.querySelectorAll('.nav-dock a').forEach(a=>{const active=a.hash===`#${current}`;a.classList.toggle('is-current',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+    navHighlights.forEach(update => update('#' + current));
     document.querySelector('.reading-progress').style.transform=`scaleX(${y/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`;
   }
   addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll);},{passive:true});addEventListener('resize',updateScroll);
+  mountScrollReveal(main);
+  mountScrollReveal(footer);
   await readRoute();
 }

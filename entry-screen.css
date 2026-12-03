@@ -256,3 +256,12 @@ html[data-entry="leaving"] #main,html[data-entry="leaving"] #header{visibility:v
   html[data-entry] body>:not(.studio-entry){visibility:visible!important}
   html[data-entry],html[data-entry] body{overflow:visible!important}
 }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .studio-entry.is-mounted :is(.entry-kicker, .entry-brand-tag, .entry-bottombar>span, .studio-entry-hint) {
+    animation: entry-copy-focus .85s ease-out backwards;
+  }
+  @keyframes entry-copy-focus {
+    from { opacity: .1; filter: blur(4px); }
+    to { opacity: 1; filter: none; }
+  }
+}

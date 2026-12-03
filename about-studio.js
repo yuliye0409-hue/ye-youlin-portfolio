@@ -48,13 +48,41 @@ const clamp=value=>Math.max(0,Math.min(1,value));
 export function mountAboutStudio(root){
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),statement=root.querySelector('.about-statement'),film=mountAboutVideo(root.querySelector('[data-about-video]'));
   const words=[...root.querySelectorAll('[data-about-word]')],counters=[...root.querySelectorAll('[data-count]')],reveal=[...root.querySelectorAll('[data-about-reveal],.about-line-mask')];
-  const timers=new Set(),observers=[];let frame=0,disposed=false;
+  const observers=[];let frame=0,disposed=false;
   function finishCounts(){counters.forEach(el=>{el.textContent=Number(el.dataset.count).toFixed(Number(el.dataset.precision));el.dataset.counted='true';});}
-  function count(el){
-    if(el.dataset.counted)return;el.dataset.counted='true';const start=performance.now(),value=Number(el.dataset.count),precision=Number(el.dataset.precision);
-    function tick(time){if(disposed)return;const p=clamp((time-start)/1400);el.textContent=(value*(1-Math.pow(1-p,3))).toFixed(precision);if(p<1&&!motion.matches){const id=requestAnimationFrame(t=>{timers.delete(id);tick(t);});timers.add(id);}else el.textContent=value.toFixed(precision);}
-    tick(start);
+  function count(el) {
+    if (el.dataset.counted) return;
+    el.dataset.counted = 'true';
+    const result = Number(el.dataset.count).toFixed(Number(el.dataset.precision));
+    const fragment = document.createDocumentFragment();
+    const reels = [];
+    for (const char of result) {
+      if (char === '.') { fragment.append(char); continue; }
+      const slot = document.createElement('span');
+      const strip = document.createElement('span');
+      slot.className = 'metric-slot';
+      strip.className = 'metric-strip';
+      const steps = 10 + Number(char);
+      for (let n = 0; n <= steps; n++) {
+        const digit = document.createElement('span');
+        digit.textContent = n % 10;
+        strip.append(digit);
+      }
+      slot.append(strip);
+      fragment.append(slot);
+      reels.push({strip, steps});
+    }
+    el.replaceChildren(fragment);
+    const animations = reels.map(({strip, steps}, index) => strip.animate(
+      [{transform: 'translateY(0)'}, {transform: `translateY(-${steps}em)`}],
+      {duration: 1020 + 130 * index, easing: 'cubic-bezier(.18,.65,.22,1)', fill: 'forwards'}
+    ));
+    animations.at(-1).onfinish = () => {
+      el.textContent = result;
+      animations.forEach(animation => animation.cancel());
+    };
   }
+
   function paint(){
     frame=0;if(root.closest('[hidden]')||disposed)return;
     const b=statement.getBoundingClientRect(),p=motion.matches?1:clamp((innerHeight*.82-b.top)/(innerHeight*.6+b.height*.35));
@@ -63,7 +91,7 @@ export function mountAboutStudio(root){
   function requestPaint(){if(!frame)frame=requestAnimationFrame(paint);}
   function setup(){
     observers.forEach(observer=>observer.disconnect());observers.length=0;
-    if(motion.matches){root.classList.remove('about-motion');reveal.forEach(el=>el.classList.add('about-entered'));timers.forEach(cancelAnimationFrame);timers.clear();finishCounts();paint();return;}
+    if(motion.matches){root.classList.remove('about-motion');reveal.forEach(el=>el.classList.add('about-entered'));finishCounts();paint();return;}
     root.classList.add('about-motion');
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('about-entered');observer.unobserve(entry.target);}}),{threshold:.12});
     reveal.forEach((el,i)=>{el.style.setProperty('--reveal-delay',`${Math.min(i%6,4)*55}ms`);observer.observe(el);});observers.push(observer);
@@ -71,5 +99,5 @@ export function mountAboutStudio(root){
     root.querySelectorAll('.about-metric').forEach(el=>stats.observe(el));observers.push(stats);paint();
   }
   addEventListener('scroll',requestPaint,{passive:true});addEventListener('resize',requestPaint);motion.addEventListener('change',setup);setup();
-  return {refresh(){requestPaint();film.refresh();},dispose(){disposed=true;film.dispose();cancelAnimationFrame(frame);timers.forEach(cancelAnimationFrame);observers.forEach(o=>o.disconnect());removeEventListener('scroll',requestPaint);removeEventListener('resize',requestPaint);motion.removeEventListener('change',setup);}};
+  return {refresh(){requestPaint();film.refresh();},dispose(){disposed=true;film.dispose();cancelAnimationFrame(frame);observers.forEach(o=>o.disconnect());removeEventListener('scroll',requestPaint);removeEventListener('resize',requestPaint);motion.removeEventListener('change',setup);}};
 }

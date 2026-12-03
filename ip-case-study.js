@@ -195,7 +195,8 @@ function getAllFigures() {
   return SEASONS.flatMap(s => s.figures.map(f => ({ ...f, seasonId: s.id, seasonTag: s.tag, seasonShort: s.short })));
 }
 
-export function IpCaseStudyContent() {
+export function IpCaseStudyContent({standalone = false} = {}) {
+  const leadTag = standalone ? 'h1' : 'p';
   return `
   <div class="ip-case" data-ip-case>
     <!-- CH01 · HERO HARDWARE SPECIMEN STAGE -->
@@ -206,7 +207,7 @@ export function IpCaseStudyContent() {
             <div class="ip-hero-icon-frame" data-ip-hero-icon></div>
             <div>${svgWordmark(220, '#FFFFFF', '#E8FF2A')}</div>
           </div>
-          <p class="ip-hero-lead" style="margin-top:22px">专治「班味」的桌面情绪嘴替</p>
+          <${leadTag}${standalone ? ' id="project-title"' : ''} class="ip-hero-lead" style="margin-top:22px">专治「班味」的桌面情绪嘴替</${leadTag}>
           <p class="ip-hero-sub">从底层角色基因推导至 3D 潮玩盲盒、E-WAVE 脉冲超级符号系统与全渠道实体落地的原创 IP 品牌全案。将年轻上班族无处安放的职场情绪，转译为可触摸、可发光、可解压的物理桌面硬件伙伴。</p>
         </div>
 
@@ -244,13 +245,13 @@ export function IpCaseStudyContent() {
         <span>01 / INSIGHT &amp; STRATEGY · 品牌策略与底层洞察</span>
         <span>CH.02 // PORTFOLIO CASE STUDY 2026</span>
       </div>
-      <div class="ip-section-head">
-        <div>
-          <h2>当工位成为年轻人的第二座孤岛，<br>需要一颗替你发声的物理按键。</h2>
-          <p>跳出传统卡通摆件的甜腻范式，以「机械键帽工业造型 × 像素 LED 情绪屏」为核心载体，打造天生适配客制化桌面与 3C 硬件美学的原创 IP。</p>
-        </div>
-      </div>
       <div class="ip-insight-grid">
+        <div class="ip-section-head">
+          <div>
+            <h2>当工位成为年轻人的第二座孤岛，<br>需要一颗替你发声的物理按键。</h2>
+            <p>跳出传统卡通摆件的甜腻范式，以「机械键帽工业造型 × 像素 LED 情绪屏」为核心载体，打造天生适配客制化桌面与 3C 硬件美学的原创 IP。</p>
+          </div>
+        </div>
         <div class="ip-pillars">
           <article class="ip-pillar-card">
             <span class="ip-pillar-num">PILLAR 01</span>
@@ -425,32 +426,35 @@ export function IpCaseStudyContent() {
           </div>
           <div class="ip-caption-bar"><strong>单盒盲盒全展开刀模 · 303×288mm</strong><span>72×72×110mm · +3mm 出血</span></div>
         </button>
-        <div>
-          <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/mockup-05-display-box.png" data-ip-title="S1 6入端盒展示箱、双身份卡与脉冲胶带实拍">
-            <div class="ip-figure-media">
-              <img src="${BASE}/mockup-05-display-box.png" alt="6入端盒展示箱实物" loading="lazy" decoding="async">
-              <span class="ip-zoom-badge">放大查看 ＋</span>
-            </div>
-            <div class="ip-caption-bar"><strong>Blueprint → Reality · 6 入端盒实拍</strong><span>222×150×116mm</span></div>
-          </button>
-          <div class="ip-idcards-box">
-            <div class="ip-console-code">COLLECTIBLE ID CARDS (55×85mm R5) &amp; BOM</div>
-            <div class="ip-idcards-pair">
-              <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/id-card-regular.png" data-ip-title="常规款身份卡（55×85mm R5）">
-                <img src="${BASE}/id-card-regular.png" alt="常规身份卡" loading="lazy">
-                <span class="ip-zoom-badge">放大 ＋</span>
-              </button>
-              <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/id-card-secret.png" data-ip-title="1:72 隐藏款黑金烫印身份卡（55×85mm R5）">
-                <img src="${BASE}/id-card-secret.png" alt="隐藏款身份卡" loading="lazy">
-                <span class="ip-zoom-badge">放大 ＋</span>
-              </button>
-            </div>
-            <div class="ip-bom-grid">
-              <div class="ip-bom-cell"><strong>单盒彩盒</strong><span>72×72×110mm · 350g白卡哑膜+UV</span></div>
-              <div class="ip-bom-cell"><strong>6 入端盒</strong><span>222×150×116mm · E瓦楞+异形顶牌</span></div>
-              <div class="ip-bom-cell"><strong>双身份卡</strong><span>55×85mm R5 · 常规白卡 / 隐藏烫金</span></div>
-              <div class="ip-bom-cell"><strong>手机壳 UV</strong><span>71.5×149.6mm · MagSafe 开孔校准</span></div>
-            </div>
+        <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/mockup-05-display-box.png" data-ip-title="S1 6入端盒展示箱、双身份卡与脉冲胶带实拍">
+          <div class="ip-figure-media">
+            <img src="${BASE}/mockup-05-display-box.png" alt="6入端盒展示箱实物" loading="lazy" decoding="async">
+            <span class="ip-zoom-badge">放大查看 ＋</span>
+          </div>
+          <div class="ip-caption-bar"><strong>Blueprint → Reality · 6 入端盒实拍</strong><span>222×150×116mm</span></div>
+        </button>
+        <div class="ip-idcards-box">
+          <div class="ip-console-code">COLLECTIBLE ID CARDS (55×85mm R5) &amp; BOM</div>
+          <div class="ip-idcards-pair">
+            ${['regular', 'secret'].map(kind => {
+              const secret = kind === 'secret';
+              return `<button type="button" class="ip-figure-card" data-idcard="${kind}" aria-label="${secret ? '黑金隐藏款' : '常规款'}身份卡背面" aria-pressed="false">
+                <span class="ip-idcard-tilt"><span class="ip-idcard-turn">
+                  <span class="ip-idcard-face ip-idcard-front"><img src="${BASE}/id-card-${kind}.png" width="364" height="564" alt="" loading="lazy"></span>
+                  <span class="ip-idcard-face ip-idcard-back" aria-hidden="true">
+                    <small>${secret ? 'NO.07 · SECRET' : 'NO.01 · ESC'}</small>
+                    <span>${svgEWave(56, 'currentColor', 'currentColor', 'pulse', false, false)}<strong>EMOTIAN</strong></span>
+                    <small>${secret ? 'SECRET EDITION' : 'EMOTIAN KEYCAPS'}</small>
+                  </span>
+                </span></span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="ip-bom-grid">
+            <div class="ip-bom-cell"><strong>单盒彩盒</strong><span>72×72×110mm · 350g白卡哑膜+UV</span></div>
+            <div class="ip-bom-cell"><strong>6 入端盒</strong><span>222×150×116mm · E瓦楞+异形顶牌</span></div>
+            <div class="ip-bom-cell"><strong>双身份卡</strong><span>55×85mm R5 · 常规白卡 / 隐藏烫金</span></div>
+            <div class="ip-bom-cell"><strong>手机壳 UV</strong><span>71.5×149.6mm · MagSafe 开孔校准</span></div>
           </div>
         </div>
       </div>
@@ -535,6 +539,34 @@ export function IpCaseStudyContent() {
 export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
   const host = root.querySelector('[data-ip-case]');
   if (!host) return () => {};
+
+  const cardEvents = new AbortController();
+  const cardOptions = {signal: cardEvents.signal};
+  for (const card of host.querySelectorAll('.ip-idcards-pair button')) {
+    function tilt(event) {
+      const bounds = card.getBoundingClientRect();
+      const axis = fraction => Math.max(-1, Math.min(1, fraction * 2 - 1));
+      card.style.setProperty('--tilt-x', axis((event.clientX - bounds.left) / bounds.width));
+      card.style.setProperty('--tilt-y', axis((event.clientY - bounds.top) / bounds.height));
+      card.toggleAttribute('data-tilting', true);
+    }
+    function settle() {
+      card.removeAttribute('data-tilting');
+      card.style.removeProperty('--tilt-x');
+      card.style.removeProperty('--tilt-y');
+    }
+    card.addEventListener('pointerdown', tilt, cardOptions);
+    card.addEventListener('pointermove', tilt, cardOptions);
+    card.addEventListener('pointerleave', settle, cardOptions);
+    card.addEventListener('pointercancel', settle, cardOptions);
+    card.addEventListener('pointerup', event => {
+      if (event.pointerType !== 'mouse') settle();
+    }, cardOptions);
+    card.addEventListener('click', () => {
+      settle();
+      card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true'));
+    }, cardOptions);
+  }
 
   const ALL_FIGS = getAllFigures();
   const state = {
@@ -1417,6 +1449,7 @@ export function mountIpCaseStudy(root, { announce, openGallery } = {}) {
 
   return () => {
     stopAutoSpin();
+    cardEvents.abort();
     host.removeEventListener('click', onClick);
     host.removeEventListener('input', onInput);
     host.removeEventListener('pointerdown', onPointerDown);

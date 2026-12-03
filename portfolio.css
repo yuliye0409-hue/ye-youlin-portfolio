@@ -30,3 +30,30 @@
 .pdf-dropdown{position:relative}.pdf-menu{position:absolute;top:calc(100% + 10px);right:0;min-width:276px;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#141717f4;z-index:90}.on-light .pdf-menu{background:#f7f7f5f7;border-color:#00000018;box-shadow:0 14px 36px #00000014}.pdf-menu-group{display:flex;flex-direction:column;gap:8px;padding:4px 4px}.pdf-menu-meta strong{display:block;font-size:12px;font-weight:600;line-height:1.35}.pdf-menu-meta span{display:block;font-size:9px;color:#8c918d;margin-top:2px}.pdf-menu-divider{height:1px;background:#ffffff16;margin:0 4px}.on-light .pdf-menu-divider{background:#00000012}.pdf-format-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pdf-fmt-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 10px;min-height:40px;border-radius:10px;font-size:11px;font-weight:600;border:1px solid #ffffff26;background:#ffffff0d;transition:background .2s,border-color .2s,transform .2s}.pdf-fmt-btn:hover{background:#ffffff22;transform:translateY(-1px)}.pdf-fmt-btn.is-primary{background:var(--paper);color:var(--black);border-color:var(--paper)}.pdf-fmt-btn.is-primary:hover{background:var(--acid);border-color:var(--acid)}.on-light .pdf-fmt-btn{border-color:#0000001f;background:#00000006;color:var(--ink)}.on-light .pdf-fmt-btn:hover{background:#00000012}.on-light .pdf-fmt-btn.is-primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}.on-light .pdf-fmt-btn.is-primary:hover{background:#1944ff;border-color:#1944ff;color:#fff}.pdf-fmt-btn svg{width:13px;height:13px}.mobile-dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.mobile-dl-grid .pill{margin:0;padding:12px 10px;gap:8px;font-size:11px;min-height:44px;font-weight:600}.mobile-dl-grid .pill:first-child{background:#141414;color:#fafafa;border:1px solid #141414}.mobile-dl-grid .outline-mobile-pdf{background:#ffffff85!important;color:var(--ink)!important;border:1px solid #00000024}@media(max-width:700px){#header{padding-top:max(16px,env(safe-area-inset-top))}.pdf-menu{position:fixed;top:calc(72px + env(safe-area-inset-top,0px));left:var(--gutter);right:var(--gutter);min-width:0;max-width:none;padding:14px;border-radius:20px}.pdf-menu>.pdf-menu-group:last-child{order:-1}.pdf-menu>.pdf-menu-divider{order:0}.pdf-menu>.pdf-menu-group:first-child{order:1}.pdf-fmt-btn{min-height:44px;font-size:12px}.mobile-menu{top:calc(72px + env(safe-area-inset-top,0px))}}
 .pdf-dark .pdf-top,.pdf-dark .pdf-bottom{z-index:2}.pdf-long-composition{width:100%;height:calc(100% - 15px);display:grid;grid-template-columns:23% 1fr;gap:4mm;min-height:0}.pdf-long-overview,.pdf-long-detail{height:100%;min-height:0;background:#dfe3d9;overflow:hidden}.pdf-long-composition img{width:100%;height:100%;object-fit:contain}.pdf-long-detail img{object-fit:cover;object-position:top center}
 @page{size:A4 landscape;margin:0}@media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.pdf-page{margin:0}.pdf-export{width:297mm}html:not(.pdf-export) #header,html:not(.pdf-export) .hero-collage,html:not(.pdf-export) .toast,html:not(.pdf-export) .reading-progress{display:none}html:not(.pdf-export) .hero{height:auto;min-height:600px}html:not(.pdf-export) .reveal{opacity:1;transform:none}html:not(.pdf-export) .work-card{break-inside:avoid}html:not(.pdf-export) .work-grid{display:block}html:not(.pdf-export) .card-image{height:140mm}}
+
+/* Keep text sharp above the softened, merged shapes. */
+.gooey-nav { isolation: isolate; }
+.gooey-surface, .gooey-fluid { position: absolute; inset: 0; pointer-events: none; }
+.gooey-surface { overflow: visible; border-radius: inherit; }
+.gooey-pill, .gooey-drop { position: absolute; border-radius: 999px; background: #fff; }
+.gooey-drop { width: 15px; height: 15px; margin: -7.5px; }
+.gooey-nav > a { position: relative; z-index: 1; }
+#header .gooey-nav > a:is(:hover,:first-child,.is-current) { background: transparent; }
+.gooey-nav .nav-dot { display: none; }
+.gooey-nav.mobile-menu > a { border-radius: 999px; }
+
+@media (hover: hover) {
+  #header .gooey-nav > a:hover { background: #35464a0a; }
+}
+
+/* Render text in place so existing line breaks and type sizes are preserved. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  ip-reveal-word { display: inline-block; }
+  .about-statement [data-about-word]:has(ip-reveal-run),
+  .contact-line-mask [data-contact-word]:has(ip-reveal-run) {
+    color: inherit; background: none;
+  }
+}
+@media print, (prefers-reduced-motion: reduce) {
+  ip-reveal-word { opacity: 1 !important; filter: none !important; rotate: none !important; }
+}
