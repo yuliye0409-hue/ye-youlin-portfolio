@@ -26,11 +26,42 @@ export function mountArtworkReader(root, page, openGallery) {
   function wide(index) {
     return slides[index]?.width > slides[index]?.height;
   }
-  function scrollToCard(index) {
+  function scrollToCard(index, behavior = 'instant') {
     const slot = scroller.children[index - rangeStart];
-    if (slot) scroller.scrollTop = slot.offsetTop - scroller.firstElementChild.offsetTop;
+    if (slot) scroller.scrollTo({top: slot.offsetTop - scroller.firstElementChild.offsetTop, behavior});
   }
+  let turnFrame = 0;
+  let lastWheelEvent = -Infinity;
+  function cancelTurn() {
+    cancelAnimationFrame(turnFrame);
+    turnFrame = 0;
+    lastWheelEvent = -Infinity;
+  }
+  scroller.addEventListener('wheel', event => {
+    if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (turnFrame || event.timeStamp - lastWheelEvent < 180) {
+      lastWheelEvent = event.timeStamp;
+      event.preventDefault();
+      return;
+    }
+    const target = current + Math.sign(event.deltaY);
+    if (target < rangeStart || target > rangeEnd) return;
+    event.preventDefault();
+    lastWheelEvent = event.timeStamp;
+    const start = scroller.scrollTop;
+    const destination = scroller.children[target - rangeStart].offsetTop - scroller.firstElementChild.offsetTop;
+    const began = performance.now();
+    function advance(now) {
+      if (!scroller.isConnected || scroller.hidden) { cancelTurn(); return; }
+      const t = reducedMotion.matches ? 1 : Math.min(1, (now - began) / 800);
+      scroller.scrollTop = start + (destination - start) * t * t * (3 - 2 * t);
+      turnFrame = t < 1 ? requestAnimationFrame(advance) : 0;
+    }
+    turnFrame = requestAnimationFrame(advance);
+  }, {passive:false});
+  scroller.addEventListener('pointerdown', cancelTurn);
   function buildStack(index) {
+    cancelTurn();
     if (index < rangeStart || index > rangeEnd) {
       rangeStart = rangeEnd = index;
       while (wide(rangeStart - 1) && slides[rangeStart - 1].group === slides[index].group) rangeStart--;
@@ -64,6 +95,7 @@ export function mountArtworkReader(root, page, openGallery) {
     if (scroller.hidden || !scroller.clientHeight) return;
     const slots = Array.from(scroller.children);
     const y = scroller.scrollTop;
+    if (!slots.length) return;
     const start = slots[0].offsetTop;
     const dimensions = slots.map(slot => [slot.offsetTop - start, slot.offsetHeight, slot.firstElementChild.offsetHeight]);
     for (let i = 0; i < slots.length; i++) {

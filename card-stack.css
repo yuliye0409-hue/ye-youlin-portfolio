@@ -113,7 +113,7 @@ html{scroll-padding-top:0}.stack-shell{position:relative;height:100svh;min-heigh
   overflow-anchor: none;
   isolation: isolate;
 }
-.landscape-scroll::after { content: ""; display: block; height: 60%; }
+.landscape-slot:last-child { min-height: 100%; }
 .landscape-slot { position: relative; padding-bottom: clamp(30px, 5vh, 72px); pointer-events: none; }
 .landscape-card {
   --depth: 0;
