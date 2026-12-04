@@ -118,12 +118,11 @@ const SWATCHES = [
 ];
 
 const MOCKUPS = [
-  { no:'01', title:'盲盒彩盒 + 85mm 3D 咖啡师手办', sub:'BLIND BOX & VINYL FIGURE', cat:'核心包装', img:`${BASE}/mockup-01-blindbox.png`, spec:'72×72×110mm · 350g白卡覆哑膜 + E-WAVE 局部光油UV' },
-  { no:'02', title:'双款潮酷磁吸 iPhone 16 Pro 手机壳', sub:'MAGSAFE PHONE CASES', cat:'3C 周边', img:`${BASE}/mockup-02-cases.png`, spec:'71.5×149.6mm · 磨砂 PC + 立体浮雕 UV' },
-  { no:'03', title:'12oz 通勤显眼包纯棉帆布袋', sub:'COMMUTE CANVAS TOTES', cat:'时尚通勤', img:`${BASE}/mockup-03-totes.png`, spec:'360×400mm · 12oz纯棉四专色丝网印' },
-  { no:'04', title:'早 C 续命咖啡联名杯套 + 模切贴纸', sub:'COFFEE COLLAB & STICKERS', cat:'跨界联名', img:`${BASE}/mockup-04-coffee-stickers.png`, spec:'16oz 瓦楞隔热杯套 + A5 防水哑面贴纸' },
-  { no:'05', title:'S1 6 入端盒展示箱 + 身份卡 + 脉冲胶带', sub:'6-PACK DISPLAY & TAPE', cat:'货架陈列', img:`${BASE}/mockup-05-display-box.png`, spec:'222×150×116mm 异形端盒 + 黑金烫印身份卡' },
-  { no:'06', title:'「EMOTIAN CLUB」线下快闪补给站空间', sub:'OFFLINE POP-UP STORE', cat:'空间体验', img:`${BASE}/mockup-06-popup.png`, spec:'1.5m 发光可按压 ESC 装置 + 霓虹脉搏盲盒墙' }
+  { no:'02', title:'双款潮酷磁吸 iPhone 16 Pro 手机壳', sub:'MAGSAFE PHONE CASES', cat:'3C 周边', img:`${BASE}/mockup-02-cases.jpg`, spec:'71.5×149.6mm · 磨砂 PC + 立体浮雕 UV' },
+  { no:'03', title:'12oz 通勤显眼包纯棉帆布袋', sub:'COMMUTE CANVAS TOTES', cat:'时尚通勤', img:`${BASE}/mockup-03-totes.jpg`, spec:'360×400mm · 12oz纯棉四专色丝网印' },
+  { no:'04', title:'早 C 续命咖啡联名杯套 + 模切贴纸', sub:'COFFEE COLLAB & STICKERS', cat:'跨界联名', img:`${BASE}/mockup-04-coffee-stickers.jpg`, spec:'16oz 瓦楞隔热杯套 + A5 防水哑面贴纸' },
+  { no:'05', title:'S1 6 入端盒展示箱 + 身份卡 + 脉冲胶带', sub:'6-PACK DISPLAY & TAPE', cat:'货架陈列', img:`${BASE}/mockup-05-display-box.jpg`, spec:'222×150×116mm 异形端盒 + 黑金烫印身份卡' },
+  { no:'06', title:'「EMOTIAN CLUB」线下快闪补给站空间', sub:'OFFLINE POP-UP STORE', cat:'空间体验', img:`${BASE}/mockup-06-popup.jpg`, spec:'1.5m 发光可按压 ESC 装置 + 霓虹脉搏盲盒墙' }
 ];
 
 const SOCIALS = [
@@ -449,12 +448,12 @@ export function IpCaseStudyContent({standalone = false} = {}) {
           </div>
           <div class="ip-caption-bar"><strong>单盒盲盒全展开刀模 · 303×288mm</strong><span>72×72×110mm · +3mm 出血</span></div>
         </button>
-        <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/mockup-05-display-box.png" data-ip-title="S1 6入端盒展示箱、双身份卡与脉冲胶带实拍">
+        <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/mockup-01-blindbox.jpg" data-ip-title="01 · 单盒彩盒与 85mm 咖啡师手办">
           <div class="ip-figure-media">
-            <img src="${BASE}/mockup-05-display-box.png" alt="6入端盒展示箱实物" loading="lazy" decoding="async">
+            <img src="${BASE}/mockup-01-blindbox.jpg" alt="ESC 咖啡师手办与对应的单盒彩盒成品" loading="lazy" decoding="async">
             <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
           </div>
-          <div class="ip-caption-bar"><strong>Blueprint → Reality · 6 入端盒实拍</strong><span>222×150×116mm</span></div>
+          <div class="ip-caption-bar"><strong>01 · 单盒彩盒与 85mm 咖啡师手办</strong><span>盒体 72×72×110mm</span></div>
         </button>
         <div class="ip-idcards-box">
           <div class="ip-console-code">COLLECTIBLE ID CARDS (55×85mm R5) &amp; BOM</div>
@@ -475,7 +474,7 @@ export function IpCaseStudyContent({standalone = false} = {}) {
     <section class="ip-section" id="ip-merch-anchor">
       <div class="ip-section-top">
         <span>08 / PHYSICAL REALIZATION · COMMERCIAL MERCH &amp; SPACE</span>
-        <span>全生态 7 组实物样机大片</span>
+        <span>全家福与 5 组周边物料</span>
       </div>
       <div class="ip-section-head">
         <div>
@@ -484,9 +483,9 @@ export function IpCaseStudyContent({standalone = false} = {}) {
         </div>
       </div>
       <div class="ip-mockup-hero">
-        <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/mockup-07-unified-hero.png" data-ip-title="EMOTIAN KEYCAPS S1 · 全套实物周边统一场景大合集">
+        <button type="button" class="ip-figure-card" data-ip-zoom="${BASE}/mockup-07-unified-hero.jpg" data-ip-title="EMOTIAN KEYCAPS S1 · 全套实物周边统一场景大合集">
           <div class="ip-figure-media">
-            <img src="${BASE}/mockup-07-unified-hero.png" alt="全套实物周边全家福" loading="lazy" decoding="async">
+            <img src="${BASE}/mockup-07-unified-hero.jpg" alt="全套实物周边全家福" loading="lazy" decoding="async">
             <span class="ip-zoom-badge" aria-hidden="true"><i class="ui-icon icon-zoom"></i></span>
           </div>
           <div class="ip-caption-bar"><strong>HERO SHOT · 全套实物统一场景全家福</strong><span>盲盒 / 手机壳 / 帆布袋 / 咖啡杯套 / 贴纸 / 立牌</span></div>

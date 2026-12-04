@@ -948,16 +948,36 @@
 .ip-bom-cell span { display: block; font-size: 12px; color: var(--ip-muted); margin-top: 5px; }
 
 /* 07 · Physical Mockup Gallery */
+#ip-merch-anchor {
+  --merch-gap: clamp(16px, 2vw, 24px);
+}
 .ip-mockup-hero {
-  margin-bottom: 20px;
+  margin-bottom: var(--merch-gap);
 }
 .ip-mockup-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 2vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--merch-gap);
+  --merch-columns: 3;
+}
+.ip-mockup-card {
+  --photo-ratio: calc(2400 / 1792);
+  flex: var(--photo-ratio) 1 0px;
+  min-width: calc((100% + var(--merch-gap)) / var(--merch-columns) - var(--merch-gap) - 0.1px);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.ip-mockup-card[data-ip-zoom$="mockup-06-popup.jpg"] {
+  --photo-ratio: calc(2752 / 1536);
+}
+.ip-mockup-card .ip-caption-bar {
+  flex: 1;
+  width: 100%;
 }
 .ip-mockup-card .ip-figure-media {
-  aspect-ratio: 4 / 3;
+  width: 100%;
+  aspect-ratio: var(--photo-ratio);
   overflow: hidden;
   background: #101319;
   position: relative;
@@ -1068,7 +1088,7 @@
   .ip-blueprint-panel,
   .ip-logo-lab-grid { grid-template-columns: 1fr; }
   .ip-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ip-mockup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ip-mockup-grid { --merch-columns: 2; }
   .ip-social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 800px) {
@@ -1087,7 +1107,7 @@
   .ip-spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ip-vault-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ip-symbol-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ip-mockup-grid,
+  .ip-mockup-grid { --merch-columns: 1; }
   .ip-social-grid,
   .ip-swatches,
   .ip-bom-grid { grid-template-columns: 1fr; }
