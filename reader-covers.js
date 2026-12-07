@@ -10,4 +10,5 @@ export const coverHeights = {
   'amazon-aplus-04': 615, // Figma 356:1917
   'visual-upgrade-01': 800, // Figma 356:2786
   'visual-upgrade-02': 750, // Figma 374:48
+  'visual-upgrade-03': 750,
 };

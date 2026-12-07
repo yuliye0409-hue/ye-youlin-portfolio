@@ -760,6 +760,17 @@ export const artwork = [
     "source": "视觉优化/亚马逊店铺视觉优化.png"
   },
   {
+    "id": "visual-upgrade-03",
+    "group": "visual-upgrade",
+    "title": "亚马逊店铺视觉优化-01",
+    "src": "assets/work/visual-upgrade-03.webp",
+    "thumbnail": "assets/work/visual-upgrade-03-thumb.webp",
+    "width": 1500,
+    "height": 5811,
+    "previewCropped": true,
+    "source": "Figma/工作室/作品集/亚马逊店铺视觉优化-01"
+  },
+  {
     "id": "emotian-keycaps-01",
     "group": "emotian-keycaps",
     "title": "全套实物全家福",
