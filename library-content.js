@@ -110,31 +110,6 @@ export default {
   ],
   "projects": [
     {
-      "id": "ai-question-notebook",
-      "name": "问而知 · AI 使用笔记",
-      "title": "把提问中的陌生术语，留成自己的知识。",
-      "description": "从真实提问中整理 AI 术语与相关技术名称解释，并把教程单独归档；每条笔记都经过独立确认。",
-      "type": "AI 知识笔记",
-      "status": "已上线",
-      "tags": [
-        "AI Glossary",
-        "逐条确认",
-        "GitHub Pages"
-      ],
-      "demo": "question-notebook",
-      "detail": "一份公开的 AI 术语与教程笔记。术语笔记和实践教程分开整理；内容不会因为问题里出现 AI 名称就自动收录。每条笔记单独征求推送许可，并另行确认本次提问结束。",
-      "features": [
-        "搜索 AI 术语、缩写与技术名称解释",
-        "教程目录独立分类与检索",
-        "每条笔记单独批准，结束确认另行取得",
-        "仅同步已获准内容，不公开原始对话"
-      ],
-      "links": {
-        "repository": "https://github.com/yuliye0409-hue/ai-question-notebook",
-        "demo": "https://yuliye0409-hue.github.io/ai-question-notebook/"
-      }
-    },
-    {
       "id": "prompt-tool",
       "name": "Prompt-Tool · 图像提示词",
       "title": "在图片上停一停，把灵感说清楚。",
