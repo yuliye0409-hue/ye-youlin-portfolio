@@ -11,6 +11,7 @@ export function StackWork(s){
 export function StackProjectPage(site, page) {
   const projects = page.projects || [page];
   const ip = projects.find(p => p.id === 'emotian-keycaps');
+  const details = projects.find(p => p.id === 'product-pages');
   if (ip && projects.length === 1) {
     return `<section class="stack-project-page light-section" data-project="emotian-keycaps" aria-labelledby="project-title">
       <div class="stack-project-top"><a href="#work" class="back-to-work">← Yuli Studio / 作品展览</a><span>${e(ip.number)} / IP 设计</span></div>
@@ -24,6 +25,7 @@ export function StackProjectPage(site, page) {
         <h1 id="project-title">${e(page.title)}</h1>
         <nav class="chapter-index" aria-label="本页项目">${projects.map(p => `<button type="button" data-chapter="${e(p.id)}">${e(p.title.split(' · ')[0])}</button>`).join('')}</nav>
         <div class="reader-copy"><p class="eyebrow"></p><h2></h2><p class="reader-description"></p></div>
+        ${details ? `<nav class="chapter-index product-series" aria-label="国内平台详情页系列" hidden>${details.images.map(art => `<button type="button" data-series="${e(art.id)}">${e(art.title)}</button>`).join('')}</nav>` : ''}
       </aside>
       <div class="reader-deck">
         <div class="landscape-scroll" role="region" aria-label="横版作品" tabindex="0" hidden></div>

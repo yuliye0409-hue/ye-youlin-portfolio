@@ -531,7 +531,7 @@ export const artwork = [
   {
     "id": "product-pages-01",
     "group": "product-pages",
-    "title": "详情页 (1)",
+    "title": "磁吸充电宝",
     "src": "assets/work/product-pages-01.jpg",
     "thumbnail": "assets/work/product-pages-01-thumb.webp",
     "width": 1580,
@@ -542,7 +542,7 @@ export const artwork = [
   {
     "id": "product-pages-02",
     "group": "product-pages",
-    "title": "详情页 (2)",
+    "title": "iPhone 磁吸充电宝",
     "src": "assets/work/product-pages-02.jpg",
     "thumbnail": "assets/work/product-pages-02-thumb.webp",
     "width": 1580,
@@ -551,9 +551,20 @@ export const artwork = [
     "source": "国内平台/详情页 (2).png"
   },
   {
+    "id": "product-pages-05",
+    "group": "product-pages",
+    "title": "白色办公键盘",
+    "src": "assets/work/product-pages-05.jpg",
+    "thumbnail": "assets/work/product-pages-05-thumb.webp",
+    "width": 1580,
+    "height": 19156,
+    "previewCropped": true,
+    "source": "国内平台/详情页 (5).png"
+  },
+  {
     "id": "product-pages-03",
     "group": "product-pages",
-    "title": "详情页 (3)",
+    "title": "木纹机械键盘",
     "src": "assets/work/product-pages-03.jpg",
     "thumbnail": "assets/work/product-pages-03-thumb.webp",
     "width": 1580,
@@ -564,24 +575,13 @@ export const artwork = [
   {
     "id": "product-pages-04",
     "group": "product-pages",
-    "title": "详情页 (4)",
+    "title": "无线静音鼠标",
     "src": "assets/work/product-pages-04.jpg",
     "thumbnail": "assets/work/product-pages-04-thumb.webp",
     "width": 1580,
     "height": 22874,
     "previewCropped": true,
     "source": "国内平台/详情页 (4).png"
-  },
-  {
-    "id": "product-pages-05",
-    "group": "product-pages",
-    "title": "详情页 (5)",
-    "src": "assets/work/product-pages-05.jpg",
-    "thumbnail": "assets/work/product-pages-05-thumb.webp",
-    "width": 1580,
-    "height": 19156,
-    "previewCropped": true,
-    "source": "国内平台/详情页 (5).png"
   },
   {
     "id": "campaign-posters-01",

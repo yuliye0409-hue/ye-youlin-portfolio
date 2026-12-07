@@ -17,6 +17,7 @@ export function mountArtworkReader(root, page, openGallery) {
   });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = viewer.querySelector('.reader-stage');
+  const series = viewer.querySelector('.product-series');
   let current = -1;
   let chapter;
   let animation;
@@ -24,7 +25,9 @@ export function mountArtworkReader(root, page, openGallery) {
   let rangeStart = -1;
   let rangeEnd = -1;
   function wide(index) {
-    return slides[index]?.width > slides[index]?.height;
+    const slide = slides[index];
+    // Keep every slice of a domestic detail page in the same browsing sequence.
+    return slide && slide.group !== 'product-pages' && slide.width > slide.height;
   }
   function scrollToCard(index, behavior = 'instant') {
     const slot = scroller.children[index - rangeStart];
@@ -131,6 +134,14 @@ export function mountArtworkReader(root, page, openGallery) {
     const direction = index > current ? 1 : -1;
     current = index;
     const slide = slides[index];
+    if (series) {
+      series.hidden = slide.group !== 'product-pages';
+      if (!series.hidden) {
+        for (const button of series.querySelectorAll('[data-series]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.series === slide.id));
+        }
+      }
+    }
     if (chapter?.id !== slide.group) {
       chapter = projects.find(p => p.id === slide.group);
       viewer.querySelector('h2').textContent = chapter.title;
@@ -139,7 +150,7 @@ export function mountArtworkReader(root, page, openGallery) {
       viewer.querySelectorAll('[data-chapter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.chapter === chapter.id)));
     }
     const aspect = slide.width / slide.height;
-    const layout = aspect > 1 ? 'landscape' : 'fan';
+    const layout = wide(index) ? 'landscape' : 'fan';
     stage.hidden = layout === 'landscape';
     scroller.hidden = !stage.hidden;
     if (stage.hidden) { buildStack(index); paintStack(); return; }
@@ -164,6 +175,10 @@ export function mountArtworkReader(root, page, openGallery) {
     }
   }
   function selectProject(id) { show(slides.findIndex(slide => slide.group === id)); }
+  series?.addEventListener('click', event => {
+    const button = event.target.closest('[data-series]');
+    if (button) show(slides.findIndex(slide => slide.id === button.dataset.series));
+  });
   show(0);
   let swiped = false;
   stage.addEventListener('click', () => {

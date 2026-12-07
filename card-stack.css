@@ -43,6 +43,7 @@ html{scroll-padding-top:0}.stack-shell{position:relative;height:100svh;min-heigh
 }
 .chapter-index button { font-size: 12px; padding: 8px 13px; }
 .chapter-index [aria-pressed="true"] { color: #fff; background: #252721; }
+.product-series[hidden] { display: none; }
 .reader-copy { margin-top: clamp(26px, 7vh, 76px); padding-top: 20px; border-top: 1px solid #0002; }
 .reader-copy h2 { font-size: clamp(20px, 2vw, 28px); line-height: 1.45; font-weight: 400; margin: 10px 0; }
 .reader-description { font-size: 13px; line-height: 1.8; color: #686c6b; }
