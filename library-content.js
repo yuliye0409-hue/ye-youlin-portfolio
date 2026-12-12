@@ -2,6 +2,32 @@
 export default {
   "skills": [
     {
+      "id": "nano-banana-product-swap",
+      "category": "design",
+      "title": "产品换景提示词",
+      "subtitle": "Nano Banana Product Swap",
+      "description": "把产品图中的真实外观放进参考图的构图与光线，输出可复制的中英文 Nano Banana 生图提示词。",
+      "tags": [
+        "产品换景",
+        "双语提示词"
+      ],
+      "color": "stone",
+      "art": "visual",
+      "icon": "image",
+      "source": "./public/skills/nano-banana-product-swap/SKILL.md",
+      "download": "./public/skills/nano-banana-product-swap.zip",
+      "overview": "适用于已有产品实拍和目标场景参考的商品视觉策划。提取材质、造型与标识，匹配参考图的机位、光线、道具及接触关系，交付两段语义对应的自然语言提示词。",
+      "steps": [
+        "下载并解压 ZIP，把 SKILL.md 放入 nano-banana-product-swap 目录，按所用 AI 工具的方式导入。",
+        "上传两张图，分别标明产品图和场景参考图。",
+        "说明要保留的外观细节、参考图构图与光影要求，生成中文版和英文版提示词。",
+        "核对品牌标识、摆放比例与投影方向，再将所需语言的提示词复制到 Nano Banana。"
+      ],
+      "prompt": "请使用 $nano-banana-product-swap。第一张是我的产品图，第二张是场景参考图。保留产品可见的材质、结构与标识，沿用参考图的机位、光影和场景，只输出中英文两段可复制的 Nano Banana 提示词。",
+      "takeaway": "用一张图确定产品，用另一张图确定拍法。",
+      "note": "原始 ZIP 包含 SKILL.md。该技能交付文本提示词，图片生成由使用者在生图工具中完成。"
+    },
+    {
       "id": "office-keyboard-mouse-tvc",
       "category": "design",
       "title": "办公键鼠完整 TVC 策划",
