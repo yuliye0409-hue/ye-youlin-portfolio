@@ -2,7 +2,7 @@
 export function mountScrollReveal(root) {
   const segmenter = typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter('zh', {granularity: 'word'}) : null;
-  const skip = 'ip-reveal-run,nav,a,button,label,input,select,textarea,svg,script,style,[role="button"],[role="status"],[aria-live],.about-metric-value,.stack-cursor,[data-video-status],[contenteditable="true"]';
+  const skip = 'ip-reveal-run,nav,a,button,label,input,select,textarea,svg,script,style,[role="button"],[role="status"],[aria-live],.about-metric-value,.stack-cursor,.flex-carousel,.accordion-gallery,.drift-wall,.reader-copy,.chroma-grid,.ndd-case,.brand-showcase-header,[data-video-status],[contenteditable="true"]';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const visible = new Map();
   let frame = 0;

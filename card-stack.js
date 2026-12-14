@@ -1,6 +1,9 @@
 import {wrap,clamp,loopPosition,fitArtwork} from './stack-math.js';
 import {createRibbonBridge} from './ribbon-hero.js';
 import {createCardCarousel} from './card-carousel.js';
+import {mountDriftWall} from './drift-wall.js';
+import {mountPillNav} from './pill-nav.js';
+import {coverHeights} from './reader-covers.js';
 
 // The supplied Opaque Stack motion is adapted to real Yuli Studio projects.
 // Preview cards use an undistorted crop; project pages always use original ratios.
@@ -8,6 +11,58 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
   const canvas=root.querySelector('.stack-canvas');
   const label=root.querySelector('.stack-cursor'),preview=root.querySelector('.stack-preview img');
   const index=root.querySelector('.stack-index');
+  const driftHost=root.querySelector('[data-stack-drift]');
+  const pillNav=mountPillNav(root.querySelector('.stack-filters'));
+  const directoryProjects=site.filters.slice(1).flatMap(cat=>site.projects.filter(p=>p.category===cat));
+  // Build curated DriftWall items for either all categories or a specific selected category.
+  function buildDriftItems(selectedCategory){
+    const targetProjects=selectedCategory===site.filters[0]
+      ?directoryProjects
+      :directoryProjects.filter(p=>p.category===selectedCategory);
+    const maxRounds=targetProjects.length<=1?12:targetProjects.length<=4?6:3;
+    const list=[];
+    for(let round=0;round<maxRounds;round++){
+      for(const p of targetProjects){
+        const art=round===0?p.cover:p.images[round];
+        if(!art)continue;
+        if(round>0&&art.id===p.cover?.id)continue;
+        const coverH=coverHeights[art.id];
+        const coverExt=art.group==='product-pages'||art.group==='visual-upgrade'||art.group==='amazon-aplus'?'.jpg':'.webp';
+        list.push({
+          projectId:p.id,
+          image:coverH?`assets/reader-covers/${art.id}${coverExt}`:(art.previewCropped?art.src:(art.thumbnail||art.src)),
+          width:art.width,
+          height:coverH||art.height,
+          title:p.title.split(' · ')[0],
+          category:p.category,
+          href:`#work/${p.id}`
+        });
+      }
+    }
+    return list;
+  }
+  const driftWall=driftHost?mountDriftWall(driftHost,{
+    items:buildDriftItems(site.filters[0]),
+    columns:5,
+    tileWidth:215,
+    tileHeight:142,
+    gap:18,
+    tilt:16,
+    turn:-14,
+    perspective:1200,
+    depth:120,
+    speed:42,
+    direction:'up',
+    variance:0.45,
+    parallax:0.6,
+    lift:64,
+    fade:0.6,
+    dim:0.55,
+    overlayColor:'#060010',
+    onHover:item=>{if(item&&preview)preview.src=item.image;},
+    onSelect:item=>{if(item?.projectId)void onOpen?.(item.projectId);}
+  }):null;
+  if(root.closest('.ribbon-experience')&&driftWall)driftWall.setDealProgress(0);
   let disposed=false,ready=false,opened=null,hovered=null,frame=0,inView=false,mode='overview',filter=site.filters[0],transition=0,pendingOpenResolve=null;
   const THREE=window.THREE,gsap=window.gsap;
   window.stackLoadProgress=0;
@@ -301,7 +356,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     gsap.to(card.mesh.material.uniforms.uHover,{value:1,duration:.4,ease:'power2.out'});
     void prepareDetail(card);
     label.textContent=card.project.title.split(' · ')[0];label.classList.add('visible');root.classList.add('stack-hover');
-    preview.src=selectedArt(card).thumbnail;
+    if(preview)preview.src=selectedArt(card).thumbnail;
   }
   function pick(){
     if(!ready||opened||pointer.dragging||mode==='index'||mouse.x===-10||ribbon&&!ribbon.canInteract())return;
@@ -327,7 +382,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
       c.mesh.material.uniforms.uDepth.value=clamp(Math.abs(pose.z)/9.5,0,1);
       c.holder.visible=c.visK>.02&&Math.abs(position.z)<12.5;
     }
-    if(ribbon&&!opened){if(!ribbon.draw(cards,camera,poses,world))for(const c of cards)if(!c._stackFlat){ribbon.setFlat(c);c._stackFlat=true;}}
+    if(ribbon&&!opened){if(!ribbon.draw(cards,camera,poses,world))for(const c of cards){c.holder.visible=false;}}
     world.updateMatrixWorld(true);
     if(ribbon)for(const c of cards){
       if(!c.holder.visible)continue;
@@ -346,6 +401,11 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     if(!ready){loadCurrent+=(loadTarget-loadCurrent)*.15;}
     if(!inView&&!renderNeeded)return;
     ribbon?.update(time);
+    if(ribbon&&driftWall){
+      const rp=ribbon.inspect().progress;
+      const dealP=Math.max(0,Math.min(1,(rp-0.46)/0.48));
+      driftWall.setDealProgress(dealP);
+    }
     layout(delta);pick();carousel?.update(delta,{active:ready&&inView&&!document.hidden&&mode==='overview'&&(!ribbon||ribbon.canInteract()),paused:Boolean(opened)||pointer.down,hovered:hovered?.project.id});renderer.render(scene,camera);renderNeeded=false;
   }
   frame=requestAnimationFrame(render);
@@ -372,6 +432,7 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
     if(!root.contains(event.target)&&!ribbon?.inspect().pinned)return;
     if(event.target.closest('.stack-index,input,textarea,select,dialog'))return;
     if(ribbon&&!ribbon.canInteract()){if(ribbon.atEnd())event.preventDefault();return;}event.preventDefault();const unit=event.deltaMode===1?16:event.deltaMode===2?root.clientHeight:1;
+    driftWall?.nudge((event.deltaY+event.deltaX)*unit/16);
     scroll.current+=(event.deltaY+event.deltaX)*unit/20;pointer.velocity=0;mouse.set(-10,-10);clearHover();
   },{passive:false});
   listen(document,'keydown',event=>{
@@ -380,16 +441,16 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
   });
   listen(root,'click',event=>{
     const filterButton=event.target.closest('[data-stack-filter]');
-    if(filterButton){filter=filterButton.dataset.stackFilter;clearHover();cards.forEach(c=>{c.on=filter===site.filters[0]||c.project.category===filter;});root.querySelectorAll('[data-stack-filter]').forEach(b=>{const active=b===filterButton;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});root.querySelectorAll('[data-stack-project]').forEach(a=>{a.hidden=filter!==site.filters[0]&&site.projects.find(p=>p.id===a.dataset.stackProject).category!==filter;});return;}
+    if(filterButton){filter=filterButton.dataset.stackFilter;clearHover();cards.forEach(c=>{c.on=filter===site.filters[0]||c.project.category===filter;});root.querySelectorAll('[data-stack-filter]').forEach(b=>{const active=b===filterButton;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});pillNav?.setActive(filterButton);driftWall?.setItems(buildDriftItems(filter));return;}
     const modeButton=event.target.closest('[data-stack-mode]');
-    if(modeButton){mode=modeButton.dataset.stackMode;root.classList.toggle('stack-index-mode',mode==='index');index.hidden=mode!=='index';root.querySelectorAll('[data-stack-mode]').forEach(b=>{const active=b===modeButton;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});clearHover();}
+    if(modeButton){mode=modeButton.dataset.stackMode;root.classList.toggle('stack-index-mode',mode==='index');if(index)index.hidden=mode!=='index';driftWall?.setActive(mode==='overview');root.querySelectorAll('[data-stack-mode]').forEach(b=>{const active=b===modeButton;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});clearHover();}
     const link=event.target.closest('[data-stack-project]');if(link){event.preventDefault();void open(link.dataset.stackProject);}
   });
   root.querySelectorAll('[data-stack-project]').forEach(link=>listen(link,'pointerenter',()=>{
     if(!ready||opened)return;const card=cards.find(c=>c.on&&c.project.id===link.dataset.stackProject);if(!card)return;
     const count=cards.filter(c=>c.on).length,length=Math.max(count,24),currentOffset=scroll.current/25-drag/100;
     const target=card.order+Math.round((currentOffset-card.order)/length)*length;
-    scroll.current=(target+drag/100)*25;preview.src=card.project.cover.thumbnail;void prepareDetail(card);
+    scroll.current=(target+drag/100)*25;if(preview)preview.src=card.project.cover.thumbnail;void prepareDetail(card);
   }));
   listen(canvas,'webglcontextlost',event=>{event.preventDefault();fallback();});
   async function open(id,preferred){
@@ -496,6 +557,6 @@ export async function mountCardStack(root,site,{onOpen,onPrepare,reducedMotion=f
   return {
     open,close,syncScroll:()=>ribbon?.syncScroll(),releasePin:()=>ribbon?.releasePin(),resumePin:()=>ribbon?.resumePin(),
     inspect(){return {renderer:'webgl',ready,filter,mode,offset:scroll.previous/25-easedDrag/100,experience:ribbon?.inspect()||null,carousel:carousel?.inspect()||[],gpuTextures:renderer.info.memory.textures,opened:opened?.project.id||null,openedImage:opened?.openedArt?.id||null,focused:Boolean(opened?.focused),openedBounds:openedBounds(),openedAspect:opened?.mesh.material.uniforms.uMeshAspect.value||null,hovered:hovered?.project.id||null,activeCards:cards.filter(c=>c.on).length,renderedCards:cards.filter(c=>c.holder.visible).length,cards:cards.filter(c=>c.holder.visible).map(c=>{c.inner.getWorldPosition(point);point.project(camera);return {id:c.project.id,image:c.currentArt?.id||c.project.cover.id,x:(point.x+1)/2*root.clientWidth,y:(1-point.y)/2*root.clientHeight};})};},
-    dispose(){disposed=true;cancelAnimationFrame(frame);observer.disconnect();resizer.disconnect();ribbon?.dispose();carousel?.dispose();listeners.forEach(fn=>fn());cards.forEach(c=>{gsap.killTweensOf(c.inner.position);gsap.killTweensOf(c.holder.position);gsap.killTweensOf(c.holder.rotation);gsap.killTweensOf(c.mesh.scale);gsap.killTweensOf(c.mesh.material.uniforms.uFocus);c.mesh.geometry.dispose();});gsap.killTweensOf(intro);gsap.killTweensOf(world.scale);gsap.killTweensOf(camera.position);textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());hitGeometry.dispose();hitMaterial.dispose();renderer.dispose();}
+    dispose(){disposed=true;cancelAnimationFrame(frame);observer.disconnect();resizer.disconnect();pillNav?.dispose();driftWall?.dispose();ribbon?.dispose();carousel?.dispose();listeners.forEach(fn=>fn());cards.forEach(c=>{gsap.killTweensOf(c.inner.position);gsap.killTweensOf(c.holder.position);gsap.killTweensOf(c.holder.rotation);gsap.killTweensOf(c.mesh.scale);gsap.killTweensOf(c.mesh.material.uniforms.uFocus);c.mesh.geometry.dispose();});gsap.killTweensOf(intro);gsap.killTweensOf(world.scale);gsap.killTweensOf(camera.position);textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());hitGeometry.dispose();hitMaterial.dispose();renderer.dispose();}
   };
 }

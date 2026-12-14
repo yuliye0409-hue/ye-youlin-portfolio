@@ -1,5 +1,7 @@
 import {sliceHeights} from './reader-slices.js';
 import {coverHeights} from './reader-covers.js';
+import {mountFlexCarousel} from './flex-carousel.js';
+import {mountChromaGrid} from './chroma-grid.js';
 
 export function mountArtworkReader(root, page, openGallery) {
   const viewer = root.querySelector('.art-reader');
@@ -7,13 +9,16 @@ export function mountArtworkReader(root, page, openGallery) {
   const projects = page.projects || [page];
   const originals = projects.flatMap(p => p.images);
   const slides = originals.flatMap((art, originalIndex) => {
-    const heights = sliceHeights[art.id];
-    if (heights) return heights.map((height, i) => ({
-      ...art, originalIndex, height, src: 'assets/reader/' + art.id + '-' + (i + 1) + '.webp'
-    }));
+    const ext = art.group === 'product-pages' || art.group === 'visual-upgrade' || art.group === 'amazon-aplus' ? '.jpg' : '.webp';
+    const heights = art.group === 'amazon-aplus' ? null : sliceHeights[art.id];
+    if (heights) {
+      return heights.map((height, idx) => ({
+        ...art, originalIndex, height, src: 'assets/reader/' + art.id + '-' + (idx + 1) + ext
+      }));
+    }
     const coverHeight = coverHeights[art.id];
     return [{...art, originalIndex, height: coverHeight || art.height,
-      src: coverHeight ? 'assets/reader-covers/' + art.id + '.webp' : art.src}];
+      src: coverHeight ? 'assets/reader-covers/' + art.id + ext : art.src}];
   });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = viewer.querySelector('.reader-stage');
@@ -22,12 +27,101 @@ export function mountArtworkReader(root, page, openGallery) {
   let chapter;
   let animation;
   const scroller = viewer.querySelector('.landscape-scroll');
+  const flexWrap = viewer.querySelector('.flex-carousel-wrap');
+  let flexCarousel = null;
+  let flexKey = '';
+  let chromaGrid = null;
+  let chromaKey = '';
   let rangeStart = -1;
   let rangeEnd = -1;
   function wide(index) {
     const slide = slides[index];
-    // Keep every slice of a domestic detail page in the same browsing sequence.
-    return slide && slide.group !== 'product-pages' && slide.width > slide.height;
+    // 页面焕新 (visual-upgrade) & Amazon A+ (amazon-aplus) use the 4-column ChromaGrid row.
+    return Boolean(slide && (slide.group === 'visual-upgrade' || slide.group === 'amazon-aplus'));
+  }
+  function portrait(index) {
+    const slide = slides[index];
+    return Boolean(slide && slide.group !== 'visual-upgrade' && slide.group !== 'amazon-aplus');
+  }
+  function disposeFlex() {
+    flexCarousel?.dispose();
+    flexCarousel = null;
+    flexKey = '';
+  }
+  function disposeChroma() {
+    chromaGrid?.dispose();
+    chromaGrid = null;
+    chromaKey = '';
+    scroller.classList.remove('is-chroma');
+  }
+  function buildFlex(index) {
+    const slide = slides[index];
+    const isSeriesGroup = slide.group === 'product-pages' || slide.group === 'amazon-aplus';
+    const key = isSeriesGroup ? slide.id : slide.group;
+    const indices = [];
+    for (let i = 0; i < slides.length; i++) {
+      const s = slides[i];
+      if (!portrait(i)) continue;
+      if (isSeriesGroup ? s.id === slide.id : s.group === slide.group) {
+        indices.push(i);
+      }
+    }
+    const localStart = Math.max(0, indices.indexOf(index));
+    if (flexCarousel && flexKey === key) {
+      flexCarousel.goTo(localStart);
+      return;
+    }
+    flexKey = key;
+    const groupLabel = chapter ? chapter.title.split(' · ')[0] : '';
+    const aplusIndex = slide.group === 'amazon-aplus'
+      ? Math.max(1, (chapter?.images || []).findIndex(img => img.id === slide.id) + 1)
+      : 0;
+    const items = indices.map(slideIdx => {
+      const art = slides[slideIdx];
+      const displayLabel = slide.group === 'product-pages'
+        ? `${groupLabel} · ${art.title}`
+        : slide.group === 'amazon-aplus'
+          ? `${groupLabel} · 系列 ${String(aplusIndex).padStart(2, '0')}`
+          : groupLabel;
+      return {
+        src: art.src,
+        alt: displayLabel,
+        title: displayLabel,
+        subtitle: '',
+        width: art.width,
+        height: art.height,
+        slideIndex: slideIdx,
+        originalIndex: art.originalIndex
+      };
+    });
+    const isAplus = slide.group === 'amazon-aplus';
+    if (flexCarousel) {
+      flexCarousel.setFocusOnClick(!isAplus);
+      flexCarousel.setItems(items, localStart);
+    } else {
+      flexCarousel = mountFlexCarousel(flexWrap, {
+        items,
+        preset: 'liquid',
+        intro: 'rise',
+        cardHeight: 0.5,
+        gap: 12,
+        squeeze: 0.2,
+        focusOnClick: !isAplus,
+        captions: true,
+        onChange: (_idx, item) => {
+          if (item) current = item.slideIndex;
+        },
+        onSelect: (_idx, item) => {
+          if (item && slides[item.slideIndex]?.group === 'amazon-aplus') {
+            openGallery(originals, item.originalIndex, flexWrap);
+          }
+        },
+        onOpenOriginal: (_idx, item) => {
+          if (item) openGallery(originals, item.originalIndex, flexWrap);
+        }
+      });
+      if (localStart > 0) flexCarousel.goTo(localStart, true);
+    }
   }
   function scrollToCard(index, behavior = 'instant') {
     const slot = scroller.children[index - rangeStart];
@@ -94,8 +188,50 @@ export function mountArtworkReader(root, page, openGallery) {
     }
     scrollToCard(index);
   }
+  function buildChroma(index) {
+    const group = slides[index].group;
+    if (chromaGrid && chromaKey === group) return;
+    disposeChroma();
+    chromaKey = group;
+    cancelTurn();
+    rangeStart = rangeEnd = index;
+    while (wide(rangeStart - 1) && slides[rangeStart - 1].group === group) rangeStart--;
+    while (wide(rangeEnd + 1) && slides[rangeEnd + 1].group === group) rangeEnd++;
+    const isAplus = group === 'amazon-aplus';
+    const accents = isAplus
+      ? ['#ff8b4c', '#ff7eb6', '#6ea8ff', '#a98bff']
+      : ['#6ea8ff', '#ff8b4c', '#7ec8e3', '#8bd49a'];
+    const subtitles = isAplus
+      ? ['Amazon A+ · 机械键盘系列', 'Amazon A+ · 桌面外设系列', 'Amazon A+ · 跨境品牌叙事', 'Amazon A+ · 场景卖点表达']
+      : ['独立站 · 首页焕新', 'Amazon · 品牌旗舰店', 'Amazon · 商务办公', 'Amazon · 清新办公'];
+    const items = [];
+    for (let i = rangeStart; i <= rangeEnd; i++) {
+      const art = slides[i];
+      const localIdx = i - rangeStart;
+      items.push({
+        image: art.src,
+        title: isAplus ? `Amazon A+ · 系列 ${String(localIdx + 1).padStart(2, '0')}` : art.title,
+        subtitle: subtitles[localIdx] || (isAplus ? 'Amazon A+' : '页面焕新'),
+        accent: accents[localIdx % accents.length],
+        slideIndex: i,
+        originalIndex: art.originalIndex
+      });
+    }
+    scroller.classList.add('is-chroma');
+    chromaGrid = mountChromaGrid(scroller, {
+      items,
+      columns: isAplus ? 3 : 4,
+      radius: 260,
+      aspectRatio: '2 / 1',
+      bento: isAplus,
+      onSelect: (item, _idx, cardEl) => {
+        current = item.slideIndex;
+        openGallery(originals, item.originalIndex, cardEl);
+      }
+    });
+  }
   function paintStack() {
-    if (scroller.hidden || !scroller.clientHeight) return;
+    if (scroller.hidden || !scroller.clientHeight || scroller.classList.contains('is-chroma')) return;
     const slots = Array.from(scroller.children);
     const y = scroller.scrollTop;
     if (!slots.length) return;
@@ -150,10 +286,16 @@ export function mountArtworkReader(root, page, openGallery) {
       viewer.querySelectorAll('[data-chapter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.chapter === chapter.id)));
     }
     const aspect = slide.width / slide.height;
-    const layout = wide(index) ? 'landscape' : 'fan';
-    stage.hidden = layout === 'landscape';
-    scroller.hidden = !stage.hidden;
-    if (stage.hidden) { buildStack(index); paintStack(); return; }
+    const layout = wide(index) ? 'landscape' : portrait(index) ? 'flex' : 'fan';
+    viewer.classList.toggle('is-flex', layout === 'flex');
+    viewer.classList.toggle('is-landscape-unified', layout === 'landscape');
+    stage.hidden = layout !== 'fan';
+    scroller.hidden = layout !== 'landscape';
+    if (flexWrap) flexWrap.hidden = layout !== 'flex';
+    if (layout === 'landscape') { disposeFlex(); buildChroma(index); return; }
+    disposeChroma();
+    if (layout === 'flex' && flexWrap) { buildFlex(index); return; }
+    disposeFlex();
     stage.dataset.layout = layout;
     stage.style.setProperty('--card-aspect', aspect);
     const layers = [];
@@ -187,6 +329,7 @@ export function mountArtworkReader(root, page, openGallery) {
   });
   viewer.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (flexWrap && !flexWrap.hidden) return;
     if (['ArrowLeft','ArrowRight'].includes(event.key)) {
       event.preventDefault();
       show(current + (event.key === 'ArrowRight' ? 1 : -1));
@@ -261,5 +404,5 @@ export function mountArtworkReader(root, page, openGallery) {
   function restoreOriginal(index) {
     if (slides[current].originalIndex !== index) show(slides.findIndex(item => item.originalIndex === index));
   }
-  return {selectProject, restoreOriginal};
+  return {selectProject, restoreOriginal, dispose: () => { disposeFlex(); disposeChroma(); }};
 }

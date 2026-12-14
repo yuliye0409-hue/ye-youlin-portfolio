@@ -1,0 +1,331 @@
+/* Vanilla ChromaGrid (spotlight monochrome-to-color reveal) for 页面焕新 4-card horizontal row */
+.chroma-grid {
+  --chroma-x: -9999px;
+  --chroma-y: -9999px;
+  --chroma-power: 0;
+  --chroma-cols: 4;
+  --chroma-gap: 16px;
+  --chroma-r: 260px;
+  --chroma-gray: 1;
+  --chroma-dim: 0.12;
+  --chroma-glow: 0.5;
+  --chroma-border: 1;
+  --chroma-fade: 0.6s;
+  --chroma-ratio: 2 / 1;
+  --chroma-radius: 20px;
+
+  /* Light theme defaults */
+  --chroma-tile: linear-gradient(180deg, #ffffff 0%, #f5f5f7 100%);
+  --chroma-tile-edge: rgba(24, 24, 27, 0.08);
+  --chroma-tile-highlight: rgba(255, 255, 255, 1);
+  --chroma-tile-shadow: 0 10px 24px -12px rgba(24, 24, 27, 0.18);
+  --chroma-media-edge: rgba(24, 24, 27, 0.06);
+  --chroma-well: rgba(24, 24, 27, 0.05);
+  --chroma-ink: #18181b;
+  --chroma-muted: rgba(24, 24, 27, 0.56);
+  --chroma-hover: brightness(0.98);
+  --chroma-press: brightness(0.94);
+
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="dark"] .chroma-grid {
+  --chroma-tile: linear-gradient(180deg, #2d2c34 0%, #1f1f26 100%);
+  --chroma-tile-edge: rgba(255, 255, 255, 0.08);
+  --chroma-tile-highlight: rgba(255, 255, 255, 0.11);
+  --chroma-tile-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.72);
+  --chroma-media-edge: rgba(255, 255, 255, 0.07);
+  --chroma-well: rgba(255, 255, 255, 0.06);
+  --chroma-ink: #f4f4f5;
+  --chroma-muted: rgba(244, 244, 245, 0.56);
+  --chroma-hover: brightness(1.08);
+  --chroma-press: brightness(0.9);
+}
+
+.chroma-grid-inner {
+  display: grid;
+  gap: var(--chroma-gap);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.chroma-card,
+.art-reader.is-landscape-unified .chroma-card.landscape-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--chroma-radius);
+  background: var(--chroma-tile);
+  box-shadow: var(--chroma-tile-shadow);
+  color: var(--chroma-ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: zoom-in;
+  overflow: hidden;
+  isolation: isolate;
+  transform: none;
+  filter: none;
+  transition: filter 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chroma-card:hover {
+  filter: var(--chroma-hover);
+  transform: translateY(-3px);
+}
+
+.chroma-card:active {
+  filter: var(--chroma-press);
+}
+
+.chroma-card:focus-visible {
+  outline: 2px solid var(--chroma-ink);
+  outline-offset: 2px;
+}
+
+.chroma-wash,
+.chroma-color,
+.chroma-card-glow {
+  -webkit-mask-image: radial-gradient(
+    circle var(--chroma-r) at calc(var(--chroma-x) - var(--chroma-ox, 0px))
+      calc(var(--chroma-y) - var(--chroma-oy, 0px)),
+    var(--chroma-stops)
+  );
+  mask-image: radial-gradient(
+    circle var(--chroma-r) at calc(var(--chroma-x) - var(--chroma-ox, 0px))
+      calc(var(--chroma-y) - var(--chroma-oy, 0px)),
+    var(--chroma-stops)
+  );
+}
+
+.chroma-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(130% 70% at 50% 100%, var(--chroma-accent), transparent 72%);
+  opacity: calc(var(--chroma-glow) * var(--chroma-power) * 0.48);
+}
+
+.chroma-media {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: var(--chroma-ratio);
+  border-radius: max(0px, calc(var(--chroma-radius) - 8px));
+  overflow: hidden;
+  background: var(--chroma-well);
+}
+
+.chroma-media img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.chroma-grid.is-contain .chroma-media img {
+  object-fit: contain;
+  object-position: center center;
+}
+
+.chroma-mono {
+  filter: grayscale(var(--chroma-gray)) brightness(calc(1 - var(--chroma-dim)));
+}
+
+.chroma-color {
+  opacity: var(--chroma-power);
+}
+
+.chroma-media-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--chroma-media-edge);
+  pointer-events: none;
+}
+
+.chroma-info {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px 6px 5px;
+}
+
+.chroma-title {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chroma-subtitle {
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--chroma-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chroma-card-rim,
+.chroma-card-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.chroma-card-rim {
+  box-shadow:
+    inset 0 0 0 1px var(--chroma-tile-edge),
+    inset 0 1px 0 var(--chroma-tile-highlight);
+}
+
+.chroma-card-glow {
+  box-shadow:
+    inset 0 0 0 1px var(--chroma-accent),
+    inset 0 0 18px -8px var(--chroma-accent);
+  opacity: calc(var(--chroma-border) * var(--chroma-power));
+}
+
+/* Bento 3-column layout for Amazon A+ (2 tall 1.22:1 cards on left + 2 stacked 2.44:1 cards on right)
+   Column ratio 1.24fr 1.24fr 1fr compensates for the extra card footer + row gap in column 3 so all 4 images
+   match their natural aspect ratios (1024x839 & 1024x419) with zero empty space and zero clipping. */
+.chroma-grid.is-bento {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.chroma-grid.is-bento .chroma-grid-inner {
+  grid-template-columns: 1.24fr 1.24fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 14px;
+  height: auto;
+}
+
+.chroma-grid.is-bento .chroma-card {
+  padding: 8px;
+  gap: 6px;
+  height: 100%;
+}
+
+.chroma-grid.is-bento .chroma-card:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.chroma-grid.is-bento .chroma-card:nth-child(2) {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.chroma-grid.is-bento .chroma-card:nth-child(3) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.chroma-grid.is-bento .chroma-card:nth-child(4) {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.chroma-grid.is-bento .chroma-media {
+  width: 100%;
+  border-radius: max(0px, calc(var(--chroma-radius) - 8px));
+}
+
+.chroma-grid.is-bento .chroma-card:nth-child(1) .chroma-media,
+.chroma-grid.is-bento .chroma-card:nth-child(2) .chroma-media {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.chroma-grid.is-bento .chroma-card:nth-child(3) .chroma-media,
+.chroma-grid.is-bento .chroma-card:nth-child(4) .chroma-media {
+  flex: 0 0 auto;
+  aspect-ratio: 1024 / 419;
+}
+
+.chroma-grid.is-bento .chroma-media img {
+  object-fit: cover;
+  object-position: center center;
+}
+
+.chroma-grid.is-bento .chroma-info {
+  flex: 0 0 auto;
+  padding: 2px 4px 2px;
+  gap: 2px;
+}
+
+.chroma-grid.is-bento .chroma-title {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.chroma-grid.is-bento .chroma-subtitle {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+/* Unified 页面焕新 ChromaGrid placement: full-width 4-column row centered vertically with generous clearance */
+.art-reader.is-landscape-unified .landscape-scroll.is-chroma {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  overflow: visible;
+  padding: clamp(44px, 8vh, 96px) 0 0;
+}
+
+@media (max-width: 1050px) {
+  .chroma-grid-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chroma-grid.is-bento .chroma-grid-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    height: auto;
+  }
+  .chroma-grid.is-bento .chroma-card:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .chroma-grid.is-bento .chroma-card:nth-child(1) .chroma-media,
+  .chroma-grid.is-bento .chroma-card:nth-child(2) .chroma-media {
+    aspect-ratio: 1024 / 839;
+  }
+  .chroma-grid.is-bento .chroma-card:nth-child(3) .chroma-media,
+  .chroma-grid.is-bento .chroma-card:nth-child(4) .chroma-media {
+    aspect-ratio: 1024 / 419;
+  }
+}
+
+@media (max-width: 640px) {
+  .chroma-grid-inner {
+    grid-template-columns: 1fr;
+  }
+  .art-reader.is-landscape-unified .landscape-scroll.is-chroma {
+    padding: 16px 0 28px;
+  }
+}

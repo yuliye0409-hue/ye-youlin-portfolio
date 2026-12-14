@@ -1,0 +1,230 @@
+/* Vanilla PillNav (itemStyle="pill", hoverEffect="fill", indicator="dot") for DriftWall category navigation */
+.stack-shell .stack-filters.pill-nav {
+  --pn-surface: rgba(240, 240, 243, 0.84);
+  --pn-edge: rgba(24, 24, 27, 0.08);
+  --pn-rim: rgba(255, 255, 255, 0.95);
+  --pn-shadow: 0 22px 44px -22px rgba(24, 24, 27, 0.28), 0 6px 16px -10px rgba(24, 24, 27, 0.14);
+  --pn-text: rgba(24, 24, 27, 0.62);
+  --pn-strong: #18181b;
+  --pn-pill: linear-gradient(180deg, #2c2c31 0%, #18181b 100%);
+  --pn-pill-ink: #ffffff;
+  --pn-dot: #18181b;
+  --pn-ring: rgba(24, 24, 27, 0.45);
+  --pn-tile: linear-gradient(180deg, #ffffff 0%, #f5f5f7 100%);
+  --pn-tile-rim:
+    inset 0 0 0 1px rgba(24, 24, 27, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 10px -5px rgba(24, 24, 27, 0.22);
+  --pn-inner: 34px;
+  --pn-font: 11.5px;
+  --pn-roll: calc(var(--pn-inner) / 2 + 0.7em);
+
+  left: var(--gutter);
+  right: auto;
+  bottom: clamp(58px, 8.5vh, 102px);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="dark"] .stack-shell .stack-filters.pill-nav {
+  --pn-surface: rgba(34, 34, 40, 0.74);
+  --pn-edge: rgba(255, 255, 255, 0.09);
+  --pn-rim: rgba(255, 255, 255, 0.08);
+  --pn-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+  --pn-text: rgba(244, 244, 245, 0.66);
+  --pn-strong: #f4f4f5;
+  --pn-pill: linear-gradient(180deg, #ffffff 0%, #ebebf0 100%);
+  --pn-pill-ink: #121016;
+  --pn-dot: #f4f4f5;
+  --pn-ring: rgba(244, 244, 245, 0.55);
+  --pn-tile: linear-gradient(180deg, #32323a 0%, #24242b 100%);
+  --pn-tile-rim:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 10px -4px rgba(0, 0, 0, 0.65);
+}
+
+.pill-nav__rim {
+  display: none;
+}
+
+.pill-nav__list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 126px;
+}
+
+.pill-nav__slot {
+  position: relative;
+  display: flex;
+}
+
+.stack-shell .stack-filters.pill-nav :is(button, a).pill-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--pn-inner);
+  min-height: var(--pn-inner);
+  padding: 0 14px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pn-tile);
+  box-shadow: var(--pn-tile-rim);
+  backdrop-filter: none;
+  color: var(--pn-strong);
+  font-family: inherit;
+  font-size: var(--pn-font);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  isolation: isolate;
+  gap: 0;
+  transition: color 0.25s ease;
+}
+
+.stack-shell .stack-filters.pill-nav :is(button, a).pill-nav__item:hover,
+.stack-shell .stack-filters.pill-nav :is(button, a).pill-nav__item.active {
+  background: var(--pn-tile);
+  color: var(--pn-strong);
+}
+
+.pill-nav__item:focus-visible {
+  outline: 2px solid var(--pn-ring);
+  outline-offset: -2px;
+}
+
+.pill-nav__face,
+.pill-nav__face-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.pill-nav__face-alt {
+  position: absolute;
+  inset: 0;
+  padding: 0 14px 0 16px;
+  color: var(--pn-pill-ink);
+  transform: translateY(var(--pn-roll));
+}
+
+.pill-nav__face sup,
+.pill-nav__face-alt sup {
+  font-size: 8px;
+  opacity: 0.56;
+  color: inherit;
+  top: 0;
+}
+
+.pill-nav__slot[data-hover] .pill-nav__face,
+.pill-nav__slot[data-on] .pill-nav__face {
+  transform: translateY(calc(var(--pn-roll) * -1));
+  transition-duration: 0.48s;
+}
+
+.pill-nav__slot[data-hover] .pill-nav__face-alt,
+.pill-nav__slot[data-on] .pill-nav__face-alt {
+  transform: translateY(0);
+  transition-duration: 0.48s;
+}
+
+/* Signature PillNav bottom-up circular liquid fill */
+.pill-nav__fill {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: -1;
+  width: var(--pn-fill, 260px);
+  height: var(--pn-fill, 260px);
+  margin: calc(var(--pn-fill, 260px) / -2) 0 0 calc(var(--pn-fill, 260px) / -2);
+  border-radius: 50%;
+  background: var(--pn-pill);
+  transform: scale(0);
+  transition: transform 0.36s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.pill-nav__slot[data-hover] .pill-nav__fill,
+.pill-nav__slot[data-on] .pill-nav__fill {
+  transform: scale(1);
+  transition: transform 0.54s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Indicator dot on the active slot */
+.pill-nav__dot {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 999px;
+  background: var(--pn-dot);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease;
+}
+
+.pill-nav__slot[data-active] .pill-nav__dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.pill-nav__slot[data-active][data-hover] .pill-nav__dot,
+.pill-nav__slot[data-active][data-on] .pill-nav__dot {
+  background: var(--pn-pill-ink);
+}
+
+@media (max-width: 700px) {
+  .stack-shell .stack-filters.pill-nav {
+    left: 16px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    padding: 4px;
+    border-radius: 18px;
+  }
+  .pill-nav__list {
+    min-width: 114px;
+    gap: 3px;
+  }
+  .stack-shell .stack-filters.pill-nav :is(button, a).pill-nav__item {
+    --pn-inner: 32px;
+    font-size: 10.5px;
+    padding: 0 12px 0 14px;
+  }
+  .pill-nav__face-alt {
+    padding: 0 12px 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-nav__face,
+  .pill-nav__face-alt,
+  .pill-nav__fill,
+  .pill-nav__dot {
+    transition: none;
+  }
+}

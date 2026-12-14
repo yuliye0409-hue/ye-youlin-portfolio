@@ -39,13 +39,13 @@ export function createRibbonBridge(root){
   }
   function paintCopy(){
     if(p===painted)return;painted=p;
-    const text=headlinePose(p),alpha=1-smooth(span(p,.61,.79)),ui=smooth(span(p,.83,.995));
+    const text=headlinePose(p),alpha=1-smooth(span(p,.56,.76)),ui=smooth(span(p,.72,.92)),drift=smooth(span(p,.52,.84));
     line1.style.transform=`translate3d(${text.run}vw,${text.rise*34}svh,0)`;line2.style.transform=`translate3d(${-text.run}vw,${text.rise*34}svh,0)`;
     caption.style.opacity=String(text.caption);caption.style.transform=`translate(-50%,calc(-50% + ${text.rise*34}svh))`;
-    first.style.opacity=String(text.intro);projectLink.style.opacity=String(text.intro);bottom.style.opacity=String(1-smooth(span(p,.56,.76)));
-    copy.style.opacity=String(alpha);controls.style.opacity=String(alpha);root.style.setProperty('--stack-reveal',String(ui));
-    const live=p>.995&&target>.999;root.classList.toggle('stack-live',live);root.classList.toggle('ribbon-in-motion',!live);
-    root.dataset.experienceProgress=p.toFixed(4);copy.inert=p>.78;controls.inert=p>.78;copy.setAttribute('aria-hidden',String(p>.78));controls.setAttribute('aria-hidden',String(p>.78));
+    first.style.opacity=String(text.intro);projectLink.style.opacity=String(text.intro);bottom.style.opacity=String(1-smooth(span(p,.52,.72)));
+    copy.style.opacity=String(alpha);controls.style.opacity=String(alpha);root.style.setProperty('--stack-reveal',String(ui));root.style.setProperty('--drift-reveal',String(drift));
+    const live=p>.92&&target>.95;root.classList.toggle('stack-live',live);root.classList.toggle('ribbon-in-motion',!live);
+    root.dataset.experienceProgress=p.toFixed(4);copy.inert=p>.74;controls.inert=p>.74;copy.setAttribute('aria-hidden',String(p>.74));controls.setAttribute('aria-hidden',String(p>.74));
   }
   function at(s){const f=clamp(s/length)*SAMPLES,i=Math.min(SAMPLES-1,Math.floor(f)),k=f-i;op.lerpVectors(pathP[i],pathP[i+1],k);ot.lerpVectors(pathT[i],pathT[i+1],k).normalize();}
   function update(time){
@@ -53,33 +53,29 @@ export function createRibbonBridge(root){
     p+=(target-p)*(1-Math.pow(.91,delta/16.67));if(Math.abs(target-p)<.000025)p=target;paintCopy();
   }
   function draw(cards,stackCamera,poses,world){
-    if(p>=.99995)return false;
+    if(p>=.90)return false;
     const unchanged=p===drawn&&cards.length===drawnCount;drawn=p;drawnCount=cards.length;
     world.scale.setScalar(1);stackCamera.updateMatrixWorld(true);
     const count=Math.min(10,cards.length),head=mix(INITIAL_HEAD,length+count*2.13,span(p,0,RIBBON_END));
+    const ribbonFade=1-smooth(span(p,.68,.88));
     for(let n=0;n<cards.length;n++){
-      const card=cards[n],pose=poses[n];
+      const card=cards[n];
       if(n>=count){
-        const k=smooth(span(p,.70,.99));card.mesh.material.uniforms.uOpacity.value=card.visK*k;
-        card.mesh.material.uniforms.uRibbon.value=0;card.mesh.material.uniforms.uMeshAspect.value=.75;
-        if(!card._stackFlat){setFlat(card);card._stackFlat=true;}
-        card.holder.position.set(pose.x,pose.y,pose.z);card.holder.rotation.set(0,-Math.PI/6,0);card.holder.visible=k>.001&&Math.abs(pose.z)<12.5;continue;
+        card.holder.visible=false;continue;
       }
-      const s=head-n*2.13,{q}=flightProgress(p,n,length,count),onRail=s<length-W;
-      if(s<-W){card.holder.visible=false;continue;}
+      const s=head-n*2.13;
+      if(s<-W||s>length+W||ribbonFade<=.001){card.holder.visible=false;continue;}
       card.holder.visible=true;card._stackFlat=false;card.holder.position.set(0,0,0);card.holder.rotation.set(0,0,0);card.inner.position.set(0,0,0);card.mesh.scale.set(1,1,1);
-      position.set(pose.x,pose.y,pose.z);rotation.setFromAxisAngle(axis,-Math.PI/6);matrix.compose(position,rotation,one);
-      const geometry=card.mesh.geometry,vertices=geometry.attributes.position,centre=onRail?s:length-W;
+      const geometry=card.mesh.geometry,vertices=geometry.attributes.position,centre=clamp(s,0,length);
       if(!unchanged)for(let ix=0;ix<=NW;ix++){
         const u=ix/NW-.5;at(centre+u*W);up.copy(Y).addScaledVector(ot,-Y.dot(ot)).normalize();
         for(let iy=0;iy<=NH;iy++){
           const i=iy*(NW+1)+ix,v=.5-iy/NH;rail.copy(op).addScaledVector(up,v*H).project(heroCamera);
-          if(!onRail){dest.set(u*1.25,v*(5/3),0).applyMatrix4(matrix).project(stackCamera);rail.lerp(dest,q);}
           rail.unproject(stackCamera);vertices.setXYZ(i,rail.x,rail.y,rail.z);
         }
       }
-      if(!unchanged)vertices.needsUpdate=true;card.mesh.material.uniforms.uOpacity.value=card.visK;
-      card.mesh.material.uniforms.uMeshAspect.value=mix(W/H,.75,onRail?0:q);card.mesh.material.uniforms.uRibbon.value=onRail?1:1-q;
+      if(!unchanged)vertices.needsUpdate=true;card.mesh.material.uniforms.uOpacity.value=card.visK*ribbonFade;
+      card.mesh.material.uniforms.uMeshAspect.value=W/H;card.mesh.material.uniforms.uRibbon.value=1;
     }
     world.updateMatrixWorld(true);return true;
   }
@@ -91,5 +87,5 @@ export function createRibbonBridge(root){
   const onScroll=()=>read();
   const resizeObserver=new ResizeObserver(measure);resizeObserver.observe(track);resizeObserver.observe(root);addEventListener('scroll',onScroll,{passive:true});
   measure();read(true);
-  return {update,draw,setFlat,releasePin,resumePin,canInteract:()=>p>.995&&target>.999,atEnd:()=>target>.999,syncScroll(){allowPin=true;lastScroll=scrollY;measure();read(true);},inspect:()=>({progress:p,target,pinned,pathLength:length,phase:p<.66?'ribbon':p<.995?'handoff':'stack'}),dispose(){disposed=true;setPin(false);resizeObserver.disconnect();removeEventListener('scroll',onScroll);}};
+  return {update,draw,setFlat,releasePin,resumePin,canInteract:()=>p>.92&&target>.95,atEnd:()=>target>.95,syncScroll(){allowPin=true;lastScroll=scrollY;measure();read(true);},inspect:()=>({progress:p,target,pinned,pathLength:length,phase:p<.66?'ribbon':p<.92?'handoff':'stack'}),dispose(){disposed=true;setPin(false);resizeObserver.disconnect();removeEventListener('scroll',onScroll);}};
 }

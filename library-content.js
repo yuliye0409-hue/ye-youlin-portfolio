@@ -132,6 +132,32 @@ export default {
       "prompt": "请使用 $brand-design-fullcase-workflow，根据我的想法落地一套完整的品牌设计全案初稿。\n\n品牌核心想法 / 主题：[用 2–3 句话描述想做什么品牌、面向谁、核心情绪或记忆点]\n所属行业品类：[3C 硬件 / 餐饮茶饮美妆 / 时尚生活方式 / 户外运动 / 数字 SaaS / 原创 IP 潮玩 / 空间快闪 / 跨界组合]\n视觉风格关键词：[填写，如 极简瑞士 / 暗黑机能 / 复古暖调 / 高饱和潮玩]\n目标交付范围：[策略简报 / Figma 品牌手册与 1:1 刀模 / 7 组实物样机提示词 / 9 章节作品集 / 交互网页]\n执行模式：[全自动直出初稿 / 两处关键卡点确认]\n\n请先输出 Stage 0 品牌企划简报与品类轨道路由方案；所有字体须采用 100% 免费商用字体，Logo 与定制字标保持几何同源，网页开发完成后先在本地预览并完成桌面端（1440px）与移动端（390px）视觉与交互 QA，待我确认后再部署上线。",
       "takeaway": "把两三句灵感思路，沉淀为可落地、可展示、可复用的完整品牌视觉系统。",
       "note": "完整 ZIP 包含 SKILL.md、4 份全品类与 QA 参考手册（references/）及零依赖本地预览脚本（scripts/serve-local.ps1）。解压后请保留完整目录结构导入 AI 工具；本站提供介绍与下载，不直接执行模型调用或 Figma 写入。"
+    },
+    {
+      "id": "nano-banana-product-swap",
+      "category": "design",
+      "title": "产品换景提示词",
+      "subtitle": "Nano Banana Product Swap",
+      "description": "把产品图中的真实外观放进参考图的构图与光线，输出可复制的中英文 Nano Banana 生图提示词。",
+      "tags": [
+        "产品换景",
+        "双语提示词"
+      ],
+      "color": "stone",
+      "art": "visual",
+      "icon": "image",
+      "source": "./public/skills/nano-banana-product-swap/SKILL.md",
+      "download": "./public/skills/nano-banana-product-swap.zip",
+      "overview": "适用于已有产品实拍和目标场景参考的商品视觉策划。提取材质、造型与标识，匹配参考图的机位、光线、道具及接触关系，交付两段语义对应的自然语言提示词。",
+      "steps": [
+        "下载并解压 ZIP，把 SKILL.md 放入 nano-banana-product-swap 目录，按所用 AI 工具的方式导入。",
+        "上传两张图，分别标明产品图和场景参考图。",
+        "说明要保留的外观细节、参考图构图与光影要求，生成中文版和英文版提示词。",
+        "核对品牌标识、摆放比例与投影方向，再将所需语言的提示词复制到 Nano Banana。"
+      ],
+      "prompt": "请使用 $nano-banana-product-swap。第一张是我的产品图，第二张是场景参考图。保留产品可见的材质、结构与标识，沿用参考图的机位、光影和场景，只输出中英文两段可复制的 Nano Banana 提示词。",
+      "takeaway": "用一张图确定产品，用另一张图确定拍法。",
+      "note": "原始 ZIP 包含 SKILL.md。该技能交付文本提示词，图片生成由使用者在生图工具中完成。"
     }
   ],
   "projects": [

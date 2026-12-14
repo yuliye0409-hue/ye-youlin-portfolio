@@ -1,4 +1,4 @@
-import {mountEchoText} from './echo-text.js';
+import {mountPatternWaves} from './pattern-waves.js';
 import {themeToggle} from './portfolio.components.js';
 
 const initialEntry=document.querySelector('#studio-entry');
@@ -47,7 +47,30 @@ if(initialEntry){
       let entering=false;
       let ready=false;
       let loadRaf=0;
-      let fx=null;
+      let waves=null;
+      const wavesHost=entry.querySelector('[data-entry-waves]');
+      const themePalette=()=>html.dataset.theme==='light'
+        ?{color:'#141414',backgroundColor:'#fafafa'}
+        :{color:'#ffffff',backgroundColor:'#000000'};
+      const startWaves=()=>{
+        if(!wavesHost||waves)return;
+        const p=themePalette();
+        waves=mountPatternWaves(wavesHost,{
+          preset:'silk',
+          color:p.color,
+          backgroundColor:p.backgroundColor,
+          fade:'edges',
+          interactive:true,
+          cursorSize:50,
+          cursorStrength:0.6,
+          pattern:'plus'
+        });
+      };
+      const themeObserver=new MutationObserver(()=>{
+        const p=themePalette();
+        waves?.setColors(p.color,p.backgroundColor);
+      });
+      themeObserver.observe(html,{attributes:true,attributeFilter:['data-theme']});
 
       function setProgress(pct){
         const clamped=Math.max(0,Math.min(100,Math.round(pct)));
@@ -87,7 +110,7 @@ if(initialEntry){
           surrounding.forEach(node=>{node.inert=true;});
           html.dataset.entry='pending';
           onClosed?.();
-          fx=mountEchoText(entry.querySelector('[data-echo-text]'),{reducedMotion:motion.matches});
+          startWaves();
           showHomeEntry();
           button.focus({preventScroll:true});
         },560);
@@ -95,7 +118,7 @@ if(initialEntry){
         surrounding.forEach(node=>{node.inert=true;});
         html.dataset.entry='pending';
         if(onClosed)onClosed();
-        fx=mountEchoText(entry.querySelector('[data-echo-text]'),{reducedMotion:motion.matches});
+        startWaves();
         showHomeEntry();
         requestAnimationFrame(()=>{entry.classList.add('is-mounted');});
       }
@@ -158,8 +181,9 @@ if(initialEntry){
         else if((event.key==='Enter'||event.key===' ')&&event.target!==button&&event.target!==trigger){preventScroll(event);enter(event);}
       }
       function preference(){
-        fx?.dispose();
-        fx=mountEchoText(entry.querySelector('[data-echo-text]'),{reducedMotion:motion.matches});
+        waves?.dispose();
+        waves=null;
+        startWaves();
       }
 
       async function enter(event){
@@ -168,7 +192,6 @@ if(initialEntry){
         button.disabled=true;
         if(trigger)trigger.disabled=true;
         spawnRipples(event);
-        fx?.burst(event);
 
         // Phase 2: Play the 3C Gallery Works Loader right after clicking Home Entry
         entry.dataset.stage='loading';
@@ -186,7 +209,9 @@ if(initialEntry){
         const waitMs=motion.matches?80:900;
         await new Promise(resolve=>setTimeout(resolve,waitMs));
 
-        fx?.dispose();
+        themeObserver.disconnect();
+        waves?.dispose();
+        waves=null;
         motion.removeEventListener('change',preference);
         entry.removeEventListener('wheel',preventScroll);
         entry.removeEventListener('touchmove',preventScroll);

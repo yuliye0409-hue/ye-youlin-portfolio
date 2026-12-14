@@ -10,6 +10,7 @@ import {ContactStudio,mountContactStudio} from './contact-studio.js';
 import {mountArtworkReader} from './artwork-reader.js';
 import {StackProjectPage} from './stack-components.js';
 import {mountIpCaseStudy} from './ip-case-study.js';
+import {mountBrandShowcase} from './brand-showcase.js';
 import {RibbonExperience} from './ribbon-components.js';
 import {mountCardStack} from './card-stack.js';
 
@@ -82,11 +83,10 @@ if(params.get('export')==='pdf'){
   function focusChapter(id) { reader?.selectProject(id); }
   function prepareProject(id){
     const project=pageFor(id);if(!project||preparedProject===project.id)return;
-    unmountIpCase?.();unmountIpCase=null;lightboxItems=null;
+    unmountIpCase?.();unmountIpCase=null;reader?.dispose?.();reader=null;lightboxItems=null;
     if(project===skillPage){ reader=null; mountSkillLibrary(projectView,announce); preparedProject=id; return; }
     projectView.innerHTML=StackProjectPage(site,project);preparedProject=project.id;
-    reader=mountArtworkReader(projectView,project,openCustomGallery);
-    if(projectView.querySelector('[data-ip-case]'))unmountIpCase=mountIpCaseStudy(projectView,{announce,openGallery:openCustomGallery});
+    if(project.id==='brand'){reader=mountBrandShowcase(projectView,project,{announce,openGallery:openCustomGallery});}else{reader=mountArtworkReader(projectView,project,openCustomGallery);if(projectView.querySelector('[data-ip-case]'))unmountIpCase=mountIpCaseStudy(projectView,{announce,openGallery:openCustomGallery});}
     // Eager destination images decode while the clicked card is still flying.
     projectView.querySelectorAll('img[loading="eager"]').forEach(img=>{void img.decode().catch(()=>{});});
   }
@@ -127,7 +127,7 @@ if(params.get('export')==='pdf'){
     ++routeSerial;if(lightbox.open)lightbox.close();const fromProject=Boolean(activeProject);activeProject=null;
     if(!aboutUnlocked&&['#about','#about-impact','#contact'].includes(hash)){hash='#work';history.replaceState({studioRoute:true},'',hash);}
     if(!hash||hash==='#home'||hash==='#work')setAboutUnlocked(false);
-    unmountIpCase?.();unmountIpCase=null;lightboxItems=null;
+    unmountIpCase?.();unmountIpCase=null;reader?.dispose?.();reader=null;lightboxItems=null;
     reader=null;home.hidden=false;projectView.hidden=true;projectView.innerHTML='';preparedProject=null;projectView.className='';document.documentElement.dataset.view='home';
     document.title=`${site.brandName} — 视觉设计与产品表达`;closeMenu();
     jump(hash,restore,smooth);const current=await ensureStack();if(current?.inspect().renderer==='static'&&!smooth)jump(hash,restore);if(!smooth)current?.syncScroll?.();if(fromProject||current?.inspect().opened)current?.close();updateScroll();window.portfolioReady=true;
@@ -146,7 +146,7 @@ if(params.get('export')==='pdf'){
   function showImage(){
     const list=lightboxItems||activeProject?.images||[];if(!list.length)return;
     const art=list[imageIndex],holder=lightbox.querySelector('.lightbox-media'),img=holder.querySelector('img');
-    holder.classList.toggle('reader-long', Boolean(imageOpener?.matches('.reader-stage,.landscape-card') && art.height / art.width > 2));
+    holder.classList.toggle('reader-long', Boolean(imageOpener?.matches('.reader-stage,.landscape-card,.flex-carousel-wrap') && art.height / art.width > 2));
     holder.classList.remove('zoomed');holder.scrollTop=holder.scrollLeft=0;
     img.src=art.src;img.alt=art.title||`${activeProject.title.split(' · ')[0]}，作品 ${imageIndex+1}`;
     if(art.width&&art.height){img.width=art.width;img.height=art.height;}else{img.removeAttribute('width');img.removeAttribute('height');}
@@ -165,7 +165,7 @@ if(params.get('export')==='pdf'){
   }
   lightbox.querySelector('.zoom-image').addEventListener('click',()=>setZoomControl(lightbox.querySelector('.lightbox-media').classList.toggle('zoomed')));
   lightbox.addEventListener('keydown',event=>{if(event.key==='ArrowRight'){event.stopPropagation();stepImage(1);}if(event.key==='ArrowLeft'){event.stopPropagation();stepImage(-1);}});
-  lightbox.addEventListener('close',()=>{if(imageOpener?.matches('.reader-stage,.landscape-card'))reader?.restoreOriginal(imageIndex);lightboxItems=null;document.documentElement.classList.remove('modal-open');imageOpener?.focus({preventScroll:true});});
+  lightbox.addEventListener('close',()=>{if(imageOpener?.matches('.reader-stage,.landscape-card,.flex-carousel-wrap'))reader?.restoreOriginal(imageIndex);lightboxItems=null;document.documentElement.classList.remove('modal-open');imageOpener?.focus({preventScroll:true});});
   document.addEventListener('click',async event=>{
     if(event.defaultPrevented)return;
     if(event.target.closest('[data-enter-about]')){event.preventDefault();setAboutUnlocked(true);await navigate('#about');return;}

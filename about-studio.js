@@ -49,7 +49,11 @@ export function mountAboutStudio(root){
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),statement=root.querySelector('.about-statement'),film=mountAboutVideo(root.querySelector('[data-about-video]'));
   const words=[...root.querySelectorAll('[data-about-word]')],counters=[...root.querySelectorAll('[data-count]')],reveal=[...root.querySelectorAll('[data-about-reveal],.about-line-mask')];
   const observers=[];let frame=0,disposed=false;
-  function finishCounts(){counters.forEach(el=>{el.textContent=Number(el.dataset.count).toFixed(Number(el.dataset.precision));el.dataset.counted='true';});}
+  function resetCount(el) {
+    el.getAnimations({subtree:true}).forEach(animation => animation.cancel());
+    el.textContent = Number(el.dataset.count).toFixed(Number(el.dataset.precision));
+    delete el.dataset.counted;
+  }
   function count(el) {
     if (el.dataset.counted) return;
     el.dataset.counted = 'true';
@@ -91,12 +95,18 @@ export function mountAboutStudio(root){
   function requestPaint(){if(!frame)frame=requestAnimationFrame(paint);}
   function setup(){
     observers.forEach(observer=>observer.disconnect());observers.length=0;
-    if(motion.matches){root.classList.remove('about-motion');reveal.forEach(el=>el.classList.add('about-entered'));finishCounts();paint();return;}
+    counters.forEach(resetCount);
+    if(motion.matches){root.classList.remove('about-motion');reveal.forEach(el=>el.classList.add('about-entered'));paint();return;}
     root.classList.add('about-motion');
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('about-entered');observer.unobserve(entry.target);}}),{threshold:.12});
     reveal.forEach((el,i)=>{el.style.setProperty('--reveal-delay',`${Math.min(i%6,4)*55}ms`);observer.observe(el);});observers.push(observer);
-    const stats=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.querySelectorAll('[data-count]').forEach(count);stats.unobserve(entry.target);}}),{threshold:.2});
-    root.querySelectorAll('.about-metric').forEach(el=>stats.observe(el));observers.push(stats);paint();
+    const stats = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= .8) count(entry.target);
+        else if (!entry.isIntersecting && entry.target.dataset.counted) resetCount(entry.target);
+      }
+    }, {threshold:[0, .8]});
+    counters.forEach(el=>stats.observe(el));observers.push(stats);paint();
   }
   addEventListener('scroll',requestPaint,{passive:true});addEventListener('resize',requestPaint);motion.addEventListener('change',setup);setup();
   return {refresh(){requestPaint();film.refresh();},dispose(){disposed=true;film.dispose();cancelAnimationFrame(frame);observers.forEach(o=>o.disconnect());removeEventListener('scroll',requestPaint);removeEventListener('resize',requestPaint);motion.removeEventListener('change',setup);}};
