@@ -134,30 +134,31 @@ export default {
       "note": "完整 ZIP 包含 SKILL.md、4 份全品类与 QA 参考手册（references/）及零依赖本地预览脚本（scripts/serve-local.ps1）。解压后请保留完整目录结构导入 AI 工具；本站提供介绍与下载，不直接执行模型调用或 Figma 写入。"
     },
     {
-      "id": "nano-banana-product-swap",
+      "id": "ecommerce-sku-template-swap",
       "category": "design",
-      "title": "产品换景提示词",
-      "subtitle": "Nano Banana Product Swap",
-      "description": "把产品图中的真实外观放进参考图的构图与光线，输出可复制的中英文 Nano Banana 生图提示词。",
+      "title": "产品 SKU 套版自动化",
+      "subtitle": "E-Commerce SKU Template Swap",
+      "description": "同文件夹放入原渲染图与替换产品图，调用 Flow Nano 3 自主分析产品，首图确认后批量套版。",
       "tags": [
-        "产品换景",
-        "双语提示词"
+        "SKU 套版",
+        "批量换款"
       ],
       "color": "stone",
       "art": "visual",
       "icon": "image",
-      "source": "./public/skills/nano-banana-product-swap/SKILL.md",
-      "download": "./public/skills/nano-banana-product-swap.zip",
-      "overview": "适用于已有产品实拍和目标场景参考的商品视觉策划。提取材质、造型与标识，匹配参考图的机位、光线、道具及接触关系，交付两段语义对应的自然语言提示词。",
+      "languageTag": "Flow Nano 3",
+      "source": "./public/skills/ecommerce-sku-template-swap/SKILL.md",
+      "download": "./public/skills/ecommerce-sku-template-swap.zip",
+      "overview": "适用于全电商品类的产品 SKU 自动化套版工作流。只需将原渲染图与需要替换的不同颜色/款式产品图放在同一文件夹（或分组子文件夹），自动识别原图画幅比例并安全预处理；生图前自主分析产品造型、材质、Logo/字符位置、自发光/背光效果及前景遮挡物，调用 Google Flow Nano Banana 3（nano3）先输出第 1 张并做 100% 局部放大自检，待人工确认后再批量输出比例一致、不改动原场景、产品无变形的替换图。",
       "steps": [
-        "下载并解压 ZIP，把 SKILL.md 放入 nano-banana-product-swap 目录，按所用 AI 工具的方式导入。",
-        "上传两张图，分别标明产品图和场景参考图。",
-        "说明要保留的外观细节、参考图构图与光影要求，生成中文版和英文版提示词。",
-        "核对品牌标识、摆放比例与投影方向，再将所需语言的提示词复制到 Nano Banana。"
+        "下载完整技能 ZIP，解压后保留 ecommerce-sku-template-swap/ 下 SKILL.md、references 与 scripts 的目录结构，按所用 AI 工具的 Skill 机制导入。",
+        "将原渲染图与待替换的产品图放入同一文件夹（支持单底图多 SKU 或多子文件夹批处理），确保本地已登录 Google Flow（gflow MCP）。",
+        "调用 Skill 自动扫描比例并提取产品与场景视觉特征，先通过 Flow Nano 3 生成第 1 张套版图，并完成 100% 局部放大自检。",
+        "确认首图比例、场景锁定、产品细节及背光/字符无误后，放行批量生成其余 SKU 替换图并核查验收清单。"
       ],
-      "prompt": "请使用 $nano-banana-product-swap。第一张是我的产品图，第二张是场景参考图。保留产品可见的材质、结构与标识，沿用参考图的机位、光影和场景，只输出中英文两段可复制的 Nano Banana 提示词。",
-      "takeaway": "用一张图确定产品，用另一张图确定拍法。",
-      "note": "原始 ZIP 包含 SKILL.md。该技能交付文本提示词，图片生成由使用者在生图工具中完成。"
+      "prompt": "请使用 $ecommerce-sku-template-swap，帮我执行产品 SKU 套版自动化。\n\n素材文件夹：[填写包含原渲染图与替换产品图的本地文件夹路径]\nGoogle Flow 项目链接（可选）：[填写或留空使用默认项目]\n特殊保留要求（可选）：[如 产品背光效果 / 前景人手遮挡 / 侧刻字符 / 品牌 Logo]\n\n请先用预处理脚本检测原渲染图比例并分析新旧产品差异，调用 Flow Nano 3（nano3）输出第 1 张替换图并做 100% 局部自检；确保只替换产品、场景与其他元素不改变、比例与原渲染图一致、产品无变形。待我确认首图无误后，再批量输出其余图片。",
+      "takeaway": "场景与比例纹丝不动，SKU 换色换款一次跑通。",
+      "note": "完整 ZIP 包含 SKILL.md、全品类提示词与质检手册（references/prompt-and-qa-playbook.md）及 Windows 预处理/验收脚本（scripts/）。实际生图需在本地通过 gflow MCP 调用用户自己的 Google Flow Nano Banana 3 额度；本站仅提供介绍与下载。"
     }
   ],
   "projects": [
