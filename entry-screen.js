@@ -1,4 +1,5 @@
 import {mountPatternWaves} from './pattern-waves.js';
+import {mountWarpText} from './warp-text.js';
 import {themeToggle} from './portfolio.components.js';
 
 const initialEntry=document.querySelector('#studio-entry');
@@ -48,27 +49,53 @@ if(initialEntry){
       let ready=false;
       let loadRaf=0;
       let waves=null;
+      let warpText=null;
       const wavesHost=entry.querySelector('[data-entry-waves]');
+      const warpHost=entry.querySelector('[data-entry-warp]');
       const themePalette=()=>html.dataset.theme==='light'
         ?{color:'#141414',backgroundColor:'#fafafa'}
         :{color:'#ffffff',backgroundColor:'#000000'};
       const startWaves=()=>{
-        if(!wavesHost||waves)return;
-        const p=themePalette();
-        waves=mountPatternWaves(wavesHost,{
-          preset:'silk',
-          color:p.color,
-          backgroundColor:p.backgroundColor,
-          fade:'edges',
-          interactive:true,
-          cursorSize:50,
-          cursorStrength:0.6,
-          pattern:'plus'
-        });
+        if(wavesHost&&!waves){
+          const p=themePalette();
+          waves=mountPatternWaves(wavesHost,{
+            preset:'silk',
+            color:p.color,
+            backgroundColor:p.backgroundColor,
+            fade:'edges',
+            interactive:true,
+            cursorSize:50,
+            cursorStrength:0.6,
+            pattern:'plus'
+          });
+        }
+        if(warpHost&&!warpText){
+          const p=themePalette();
+          warpText=mountWarpText(warpHost,{
+            text:'Yuli Studio',
+            warpStrength:0.08,
+            warpScale:1.7,
+            speed:0.55,
+            lens:'bulge',
+            pointerInfluence:0.42,
+            pointerStrength:0.38,
+            refraction:0.018,
+            chromatic:0.35,
+            idleDrift:0.2,
+            ripple:true,
+            clickRipple:true,
+            intro:true,
+            fontSize:'clamp(3rem, 10vw, 9rem)',
+            fontWeight:800,
+            letterSpacing:'-0.06em',
+            color:p.color
+          });
+        }
       };
       const themeObserver=new MutationObserver(()=>{
         const p=themePalette();
         waves?.setColors(p.color,p.backgroundColor);
+        warpText?.setColor(p.color);
       });
       themeObserver.observe(html,{attributes:true,attributeFilter:['data-theme']});
 
@@ -183,6 +210,8 @@ if(initialEntry){
       function preference(){
         waves?.dispose();
         waves=null;
+        warpText?.dispose();
+        warpText=null;
         startWaves();
       }
 
@@ -212,6 +241,8 @@ if(initialEntry){
         themeObserver.disconnect();
         waves?.dispose();
         waves=null;
+        warpText?.dispose();
+        warpText=null;
         motion.removeEventListener('change',preference);
         entry.removeEventListener('wheel',preventScroll);
         entry.removeEventListener('touchmove',preventScroll);
@@ -232,11 +263,6 @@ if(initialEntry){
       motion.addEventListener('change',preference);
       button.addEventListener('click',enter);
       trigger?.addEventListener('click',enter);
-      entry.addEventListener('click',event=>{
-        if(!ready||entering)return;
-        if(event.target.closest('[data-enter-studio],[data-enter-trigger],[data-theme-toggle]'))return;
-        enter(event);
-      });
     }
 
     window.reopenStudioEntry=({onClosed=null}={})=>{
